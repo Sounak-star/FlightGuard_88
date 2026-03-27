@@ -66,13 +66,13 @@ function StatCard({ label, value, sub, color, icon }) {
             onMouseLeave={e => e.currentTarget.style.borderColor = D.border}
         >
             <div style={{
-                width: 52, height: 52, borderRadius: '10px', fontSize: 22,
+                width: 52, height: 52, borderRadius: '10px', fontSize: 25,
                 background: `${color}1A`, border: `1px solid ${color}33`, display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>{icon}</div>
             <div>
-                <div style={{ color: D.textSec, fontSize: 12, marginBottom: 4, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</div>
-                <div style={{ color: D.textPri, fontSize: 26, fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.03em' }}>{value}</div>
-                {sub && <div style={{ color: color, fontSize: 12, marginTop: 6, fontWeight: 600 }}>{sub}</div>}
+                <div style={{ color: D.textSec, fontSize: 15, marginBottom: 4, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</div>
+                <div style={{ color: D.textPri, fontSize: 29, fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.03em' }}>{value}</div>
+                {sub && <div style={{ color: color, fontSize: 15, marginTop: 6, fontWeight: 600 }}>{sub}</div>}
             </div>
         </div>
     );
@@ -86,10 +86,10 @@ export default function Analytics() {
             {/* Page header */}
             <section style={{ padding: '40px 0 28px', textAlign: 'center', background: 'transparent', borderBottom: `1px solid ${D.border}` }}>
                 <div className="container">
-                    <h1 style={{ color: D.accent, fontSize: 32, fontWeight: 800, marginBottom: 8, letterSpacing: '-0.04em' }}>
+                    <h1 style={{ color: D.accent, fontSize: 35, fontWeight: 800, marginBottom: 8, letterSpacing: '-0.04em' }}>
                         Analytics Dashboard
                     </h1>
-                    <p style={{ color: D.textSec, fontSize: 15 }}>
+                    <p style={{ color: D.textSec, fontSize: 18 }}>
                         Historical delay patterns, airline performance & route risk analysis
                     </p>
                 </div>
@@ -111,7 +111,7 @@ export default function Analytics() {
                     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height: 180, marginTop: 16 }}>
                         {MONTHLY.map(m => (
                             <div key={m.month} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                                <div style={{ fontSize: 11, color: D.textSec, fontWeight: 600 }}>{m.delays}</div>
+                                <div style={{ fontSize: 14, color: D.textSec, fontWeight: 600 }}>{m.delays}</div>
                                 <div style={{
                                     width: '100%', borderRadius: '4px 4px 0 0',
                                     height: `${(m.delays / maxBar) * 140}px`,
@@ -119,7 +119,7 @@ export default function Analytics() {
                                     transition: 'height 0.3s ease',
                                     boxShadow: `0 0 10px ${m.delays >= 85 ? D.red : m.delays >= 65 ? D.orange : D.blue}40`
                                 }} />
-                                <div style={{ fontSize: 11, color: D.textMut, fontWeight: 500 }}>{m.month}</div>
+                                <div style={{ fontSize: 14, color: D.textMut, fontWeight: 500 }}>{m.month}</div>
                             </div>
                         ))}
                     </div>
@@ -138,8 +138,8 @@ export default function Analytics() {
                             {DELAY_CAUSES.map(d => (
                                 <div key={d.cause}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                                        <span style={{ color: D.textSec, fontSize: 13, fontWeight: 500 }}>{d.icon} {d.cause}</span>
-                                        <span style={{ color: d.color, fontWeight: 700, fontSize: 13 }}>{d.pct}%</span>
+                                        <span style={{ color: D.textSec, fontSize: 16, fontWeight: 500 }}>{d.icon} {d.cause}</span>
+                                        <span style={{ color: d.color, fontWeight: 700, fontSize: 16 }}>{d.pct}%</span>
                                     </div>
                                     <div style={{ background: D.cardAlt, borderRadius: 4, height: 8 }}>
                                         <div style={{
@@ -169,11 +169,11 @@ export default function Analytics() {
                                     onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.background = D.cardAlt }}
                                 >
                                     <div style={{ flex: 1 }}>
-                                        <div style={{ color: D.textPri, fontWeight: 800, fontSize: 14 }}>{r.route}</div>
-                                        <div style={{ color: D.textSec, fontSize: 13, marginTop: 2 }}>{r.reason}</div>
+                                        <div style={{ color: D.textPri, fontWeight: 800, fontSize: 17 }}>{r.route}</div>
+                                        <div style={{ color: D.textSec, fontSize: 16, marginTop: 2 }}>{r.reason}</div>
                                     </div>
                                     <div style={{
-                                        padding: '4px 12px', borderRadius: 4, fontSize: 13, fontWeight: 700,
+                                        padding: '4px 12px', borderRadius: 4, fontSize: 16, fontWeight: 700,
                                         background: r.riskScore >= 75 ? 'rgba(239,68,68,0.12)' : 'rgba(245,158,11,0.12)',
                                         color: r.riskScore >= 75 ? D.red : D.orange,
                                         border: `1px solid ${r.riskScore >= 75 ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.3)'}`,
@@ -194,7 +194,7 @@ export default function Analytics() {
                             <thead>
                                 <tr style={{ borderBottom: `2px solid ${D.border}`, background: D.cardAlt }}>
                                     {['Rank', 'Airline', 'On-Time %', 'Delayed %', 'Cancelled %', 'Rating'].map(h => (
-                                        <th key={h} style={{ color: D.textSec, fontSize: 12, padding: '12px 16px', textAlign: 'left', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
+                                        <th key={h} style={{ color: D.textSec, fontSize: 15, padding: '12px 16px', textAlign: 'left', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -204,7 +204,7 @@ export default function Analytics() {
                                         onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
                                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                                     >
-                                        <td style={{ padding: '16px', color: D.textMut, fontSize: 14, fontWeight: 700 }}>#{i + 1}</td>
+                                        <td style={{ padding: '16px', color: D.textMut, fontSize: 17, fontWeight: 700 }}>#{i + 1}</td>
                                         <td style={{ padding: '16px' }}>
                                             <span style={{ color: a.color, fontWeight: 700, textShadow: `0 0 10px ${a.color}80` }}>●</span>
                                             <span style={{ color: D.textPri, marginLeft: 8, fontWeight: 700 }}>{a.name}</span>
@@ -212,7 +212,7 @@ export default function Analytics() {
                                         <td style={{ padding: '16px', color: D.green, fontWeight: 800 }}>{a.onTime}%</td>
                                         <td style={{ padding: '16px', color: D.orange, fontWeight: 700 }}>{a.delayed}%</td>
                                         <td style={{ padding: '16px', color: D.red, fontWeight: 700 }}>{a.cancelled}%</td>
-                                        <td style={{ padding: '16px', fontSize: 14 }}>
+                                        <td style={{ padding: '16px', fontSize: 17 }}>
                                             <span style={{ filter: 'drop-shadow(0 0 4px rgba(245,196,0,0.4))' }}>
                                                 {'⭐'.repeat(a.onTime >= 80 ? 5 : a.onTime >= 70 ? 4 : 3)}
                                             </span>
@@ -233,7 +233,7 @@ function LegendDot({ color, label }) {
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 10, height: 10, borderRadius: '50%', background: color, boxShadow: `0 0 8px ${color}80` }} />
-            <span style={{ color: D.textSec, fontSize: 13, fontWeight: 600 }}>{label}</span>
+            <span style={{ color: D.textSec, fontSize: 16, fontWeight: 600 }}>{label}</span>
         </div>
     );
 }
@@ -246,5 +246,5 @@ const cardStyle = {
 };
 
 const sectionTitle = {
-    color: D.textPri, fontSize: 18, fontWeight: 800, letterSpacing: '-0.03em',
+    color: D.textPri, fontSize: 21, fontWeight: 800, letterSpacing: '-0.03em',
 };

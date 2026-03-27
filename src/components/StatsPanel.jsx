@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { formatTimeSince } from '../utils/flightUtils.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 function StatsPanel({ flights, lastUpdate }) {
+    const { t } = useLanguage();
     const totalFlights = flights.length;
     const highRiskFlights = flights.filter(
         (f) => f.riskLevel === 'high' || f.riskLevel === 'critical'
@@ -30,7 +32,7 @@ function StatsPanel({ flights, lastUpdate }) {
                     </svg>
                 </div>
                 <div className="stat-content">
-                    <p className="stat-label">Flights Monitored</p>
+                    <p className="stat-label">{t('flightsMonitored')}</p>
                     <p className="stat-value">{totalFlights}</p>
                 </div>
             </div>
@@ -46,7 +48,7 @@ function StatsPanel({ flights, lastUpdate }) {
                     </svg>
                 </div>
                 <div className="stat-content">
-                    <p className="stat-label">High Risk Flights</p>
+                    <p className="stat-label">{t('highRiskFlights')}</p>
                     <p className="stat-value high-risk">{highRiskFlights}</p>
                 </div>
             </div>
@@ -62,7 +64,7 @@ function StatsPanel({ flights, lastUpdate }) {
                     </svg>
                 </div>
                 <div className="stat-content">
-                    <p className="stat-label">Prediction Accuracy</p>
+                    <p className="stat-label">{t('predictionAccuracy')}</p>
                     <p className="stat-value">94.7%</p>
                 </div>
             </div>
@@ -78,7 +80,7 @@ function StatsPanel({ flights, lastUpdate }) {
                     </svg>
                 </div>
                 <div className="stat-content">
-                    <p className="stat-label">Last Update</p>
+                    <p className="stat-label">{t('lastUpdate')}</p>
                     <p className="stat-value small">{timeSince}</p>
                 </div>
             </div>

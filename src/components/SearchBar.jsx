@@ -1,6 +1,8 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 function SearchBar({ searchTerm, riskFilter, sortBy, onSearchChange, onRiskChange, onSortChange }) {
+    const { t } = useLanguage();
     return (
         <div className="search-section">
             <div className="search-bar">
@@ -13,7 +15,7 @@ function SearchBar({ searchTerm, riskFilter, sortBy, onSearchChange, onRiskChang
                 <input
                     type="text"
                     id="searchInput"
-                    placeholder="Search by flight number, airline, or destination..."
+                    placeholder={t('searchFlights')}
                     className="search-input"
                     value={searchTerm}
                     onChange={(e) => onSearchChange(e.target.value)}
@@ -26,11 +28,11 @@ function SearchBar({ searchTerm, riskFilter, sortBy, onSearchChange, onRiskChang
                     value={riskFilter}
                     onChange={(e) => onRiskChange(e.target.value)}
                 >
-                    <option value="all">All Risk Levels</option>
-                    <option value="low">Low Risk</option>
-                    <option value="medium">Medium Risk</option>
-                    <option value="high">High Risk</option>
-                    <option value="critical">Critical Risk</option>
+                    <option value="all">{t('allRiskLevels')}</option>
+                    <option value="low">{t('low')}</option>
+                    <option value="medium">{t('medium')}</option>
+                    <option value="high">{t('high')}</option>
+                    <option value="critical">{t('critical')}</option>
                 </select>
                 <select
                     id="sortBy"
@@ -38,9 +40,9 @@ function SearchBar({ searchTerm, riskFilter, sortBy, onSearchChange, onRiskChang
                     value={sortBy}
                     onChange={(e) => onSortChange(e.target.value)}
                 >
-                    <option value="risk">Sort by Risk</option>
-                    <option value="time">Sort by Departure</option>
-                    <option value="airline">Sort by Airline</option>
+                    <option value="risk">{t('sortByRisk')}</option>
+                    <option value="time">{t('sortByTime')}</option>
+                    <option value="airline">{t('sortByAirline')}</option>
                 </select>
             </div>
         </div>

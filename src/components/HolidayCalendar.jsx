@@ -30,13 +30,13 @@ function CalendarMonth({ year, month, holidays }) {
 
     return (
         <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '12px', padding: '16px', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <h4 style={{ color: 'white', fontSize: '16px', fontWeight: 700, textAlign: 'center', marginBottom: '16px' }}>
+            <h4 style={{ color: 'white', fontSize: '19px', fontWeight: 700, textAlign: 'center', marginBottom: '16px' }}>
                 {MONTHS[month]} {year}
             </h4>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', marginBottom: '8px' }}>
                 {DAYS.map(d => (
-                    <div key={d} style={{ color: '#94a3b8', fontSize: '11px', fontWeight: 600, textAlign: 'center' }}>
+                    <div key={d} style={{ color: '#94a3b8', fontSize: '14px', fontWeight: 600, textAlign: 'center' }}>
                         {d}
                     </div>
                 ))}
@@ -82,7 +82,7 @@ function CalendarMonth({ year, month, holidays }) {
                             title={title}
                             style={{
                                 aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                borderRadius: '6px', background: bg, color: color, fontSize: '13px',
+                                borderRadius: '6px', background: bg, color: color, fontSize: '16px',
                                 border, cursor: title ? 'help' : 'default', fontWeight: (isActualDate || isRush) ? 700 : 500,
                                 position: 'relative'
                             }}
@@ -125,17 +125,17 @@ export default function HolidayCalendar({ onClose }) {
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                     <div>
-                        <h2 style={{ color: 'white', fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <h2 style={{ color: 'white', fontSize: '27px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                             📅 Holiday Risk Calendar
                         </h2>
-                        <p style={{ color: '#94a3b8', fontSize: '14px', margin: '4px 0 0 0' }}>
+                        <p style={{ color: '#94a3b8', fontSize: '17px', margin: '4px 0 0 0' }}>
                             View historical periods of high traffic and elevated flight delay risk across India.
                         </p>
                     </div>
                     <button onClick={onClose} style={{
                         background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white',
                         width: '36px', height: '36px', borderRadius: '50%', cursor: 'pointer',
-                        fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontSize: '21px', display: 'flex', alignItems: 'center', justifyContent: 'center',
                         transition: 'background 0.2s'
                     }}>✕</button>
                 </div>
@@ -166,19 +166,19 @@ export default function HolidayCalendar({ onClose }) {
                 <div style={{ display: 'flex', gap: '20px', marginBottom: '24px', flexWrap: 'wrap', padding: '12px', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.5)' }} />
-                        <span style={{ color: '#e2e8f0', fontSize: '13px' }}>Critical Risk (e.g. Diwali)</span>
+                        <span style={{ color: '#e2e8f0', fontSize: '16px' }}>Critical Risk (e.g. Diwali)</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(249,115,22,0.2)', border: '1px solid rgba(249,115,22,0.5)' }} />
-                        <span style={{ color: '#e2e8f0', fontSize: '13px' }}>High Risk (e.g. Christmas)</span>
+                        <span style={{ color: '#e2e8f0', fontSize: '16px' }}>High Risk (e.g. Christmas)</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(234,179,8,0.2)', border: '1px solid rgba(234,179,8,0.5)' }} />
-                        <span style={{ color: '#e2e8f0', fontSize: '13px' }}>Moderate Risk (e.g. Navratri)</span>
+                        <span style={{ color: '#e2e8f0', fontSize: '16px' }}>Moderate Risk (e.g. Navratri)</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#fb923c' }} />
-                        <span style={{ color: '#e2e8f0', fontSize: '13px' }}>Surplus Rush Window</span>
+                        <span style={{ color: '#e2e8f0', fontSize: '16px' }}>Surplus Rush Window</span>
                     </div>
                 </div>
 

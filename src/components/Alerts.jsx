@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 
 // Dark theme tokens
 const D = {
@@ -16,7 +16,7 @@ const D = {
     orange: '#f59e0b',
 };
 
-const ALERTS = [
+const STATIC_ALERTS = [
     {
         id: 1, severity: 'critical', category: 'Weather',
         title: 'Dense Fog Advisory — Delhi (DEL)',
@@ -82,30 +82,61 @@ const SEVERITY_CONFIG = {
     low: { color: D.green, bg: 'rgba(34,197,94,0.12)', border: 'rgba(34,197,94,0.3)', label: '🟢 Low' },
 };
 
-const CATEGORIES = ['All', 'Weather', 'Operational', 'Security', 'Info'];
+const CATEGORIES = ['All', 'Weather', 'Operational', 'Security', 'News', 'Info'];
 
-export default function Alerts() {
+export default function Alerts({ liveAlerts = [], alarmingNews = [] }) {
     const [filter, setFilter] = useState('All');
     const [dismissed, setDismissed] = useState(new Set());
 
-    const visible = ALERTS.filter(a =>
+    // Merge static + live flight alerts + alarming news
+    const allAlerts = useMemo(() => {
+        return [...STATIC_ALERTS, ...liveAlerts, ...alarmingNews];
+    }, [liveAlerts, alarmingNews]);
+
+    const hasLiveData = liveAlerts.length > 0 || alarmingNews.length > 0;
+
+    const visible = allAlerts.filter(a =>
         !dismissed.has(a.id) && (filter === 'All' || a.category === filter)
     );
 
-    const criticalCount = ALERTS.filter(a => a.severity === 'critical' && !dismissed.has(a.id)).length;
-    const highCount = ALERTS.filter(a => a.severity === 'high' && !dismissed.has(a.id)).length;
+    const criticalCount = allAlerts.filter(a => a.severity === 'critical' && !dismissed.has(a.id)).length;
+    const highCount = allAlerts.filter(a => a.severity === 'high' && !dismissed.has(a.id)).length;
+    const liveCount = allAlerts.filter(a => a.isLive && !dismissed.has(a.id)).length;
 
     return (
         <div style={{ paddingBottom: 60, background: D.bg, minHeight: '100vh', fontFamily: "'Inter', sans-serif" }}>
             {/* Header */}
             <section style={{ padding: '40px 0 28px', textAlign: 'center', background: 'transparent', borderBottom: `1px solid ${D.border}` }}>
                 <div className="container">
-                    <h1 style={{ color: D.accent, fontSize: 32, fontWeight: 800, marginBottom: 8, letterSpacing: '-0.04em' }}>
+                    <h1 style={{ color: D.accent, fontSize: 35, fontWeight: 800, marginBottom: 8, letterSpacing: '-0.04em' }}>
                         Alert Center
+                        {hasLiveData && (
+                            <span style={{
+                                marginLeft: 12,
+                                fontSize: 14,
+                                fontWeight: 700,
+                                color: '#22c55e',
+                                background: 'rgba(34,197,94,0.15)',
+                                padding: '4px 12px',
+                                borderRadius: '20px',
+                                border: '1px solid rgba(34,197,94,0.3)',
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.06em',
+                                verticalAlign: 'middle',
+                            }}>
+                                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block', marginRight: 6, animation: 'livePulse 2s infinite' }} />
+                                LIVE
+                            </span>
+                        )}
                     </h1>
-                    <p style={{ color: D.textSec, fontSize: 15, fontWeight: 400 }}>
+                    <p style={{ color: D.textSec, fontSize: 18, fontWeight: 400 }}>
                         Real-time flight disruption alerts and advisories across Indian airports
                     </p>
+                    {hasLiveData && (
+                        <p style={{ color: D.blue, fontSize: 14, fontWeight: 600, marginTop: 8 }}>
+                            📡 {liveCount} live alert{liveCount !== 1 ? 's' : ''} from AviationStack API + alarming news
+                        </p>
+                    )}
                 </div>
             </section>
 
@@ -120,11 +151,11 @@ export default function Alerts() {
                         boxShadow: '0 4px 12px rgba(239,68,68,0.1)'
                     }}>
                         <div style={{ width: 10, height: 10, borderRadius: '50%', background: D.red, flexShrink: 0, boxShadow: `0 0 10px ${D.red}80` }} />
-                        <div style={{ color: '#fca5a5', fontWeight: 800, fontSize: 15 }}>
+                        <div style={{ color: '#fca5a5', fontWeight: 800, fontSize: 18 }}>
                             {criticalCount} Critical + {highCount} High-Priority Alerts Active
                         </div>
-                        <div style={{ color: '#f87171', fontSize: 14, fontWeight: 500 }}>
-                            Airport operations in Delhi and Mumbai are currently impacted
+                        <div style={{ color: '#f87171', fontSize: 17, fontWeight: 500 }}>
+                            Airport operations may be impacted — check details below
                         </div>
                     </div>
                 )}
@@ -132,7 +163,7 @@ export default function Alerts() {
                 {/* Summary cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 20 }}>
                     {Object.entries(SEVERITY_CONFIG).map(([sev, cfg]) => {
-                        const count = ALERTS.filter(a => a.severity === sev && !dismissed.has(a.id)).length;
+                        const count = allAlerts.filter(a => a.severity === sev && !dismissed.has(a.id)).length;
                         return (
                             <div key={sev} style={{
                                 background: D.card, border: `1px solid ${cfg.border}`,
@@ -143,8 +174,8 @@ export default function Alerts() {
                                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
                                 onMouseLeave={e => e.currentTarget.style.background = D.card}
                             >
-                                <div style={{ color: cfg.color, fontSize: 28, fontWeight: 800, lineHeight: 1, textShadow: `0 0 15px ${cfg.color}50` }}>{count}</div>
-                                <div style={{ color: D.textSec, fontSize: 12, textTransform: 'uppercase', marginTop: 8, fontWeight: 700, letterSpacing: '0.05em' }}>{sev} Alerts</div>
+                                <div style={{ color: cfg.color, fontSize: 31, fontWeight: 800, lineHeight: 1, textShadow: `0 0 15px ${cfg.color}50` }}>{count}</div>
+                                <div style={{ color: D.textSec, fontSize: 15, textTransform: 'uppercase', marginTop: 8, fontWeight: 700, letterSpacing: '0.05em' }}>{sev} Alerts</div>
                             </div>
                         );
                     })}
@@ -155,7 +186,7 @@ export default function Alerts() {
                     {CATEGORIES.map(cat => (
                         <button key={cat} onClick={() => setFilter(cat)} style={{
                             padding: '6px 16px', borderRadius: 4, cursor: 'pointer',
-                            fontWeight: 700, fontSize: 13,
+                            fontWeight: 700, fontSize: 16,
                             background: filter === cat ? D.accent : 'transparent',
                             color: filter === cat ? '#111111' : D.textSec,
                             border: filter === cat ? `1px solid ${D.accent}` : `1px solid ${D.border}`,
@@ -171,7 +202,7 @@ export default function Alerts() {
                     {dismissed.size > 0 && (
                         <button onClick={() => setDismissed(new Set())} style={{
                             padding: '6px 16px', borderRadius: 4,
-                            cursor: 'pointer', background: 'transparent', color: D.textMut, fontSize: 13,
+                            cursor: 'pointer', background: 'transparent', color: D.textMut, fontSize: 16,
                             border: `1px solid ${D.border}`, transition: 'all 0.2s'
                         }}
                             onMouseEnter={e => { e.currentTarget.style.color = D.textPri }}
@@ -185,59 +216,68 @@ export default function Alerts() {
                 {/* Alert list */}
                 {visible.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '60px 0', color: D.textMut }}>
-                        <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
-                        <div style={{ fontSize: 20, fontWeight: 800, color: D.textPri, marginBottom: 8 }}>All Clear</div>
+                        <div style={{ fontSize: 51, marginBottom: 12 }}>✅</div>
+                        <div style={{ fontSize: 23, fontWeight: 800, color: D.textPri, marginBottom: 8 }}>All Clear</div>
                         <div>No active alerts in this category</div>
                     </div>
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         {visible.map(alert => {
-                            const cfg = SEVERITY_CONFIG[alert.severity];
+                            const cfg = SEVERITY_CONFIG[alert.severity] || SEVERITY_CONFIG.low;
                             return (
                                 <div key={alert.id} style={{
                                     background: D.card, border: `1px solid ${D.border}`, borderLeft: `6px solid ${cfg.color}`,
                                     borderRadius: 8, padding: '16px 20px',
                                     display: 'flex', gap: 16, alignItems: 'flex-start',
-                                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.4)', transition: 'all 0.2s'
+                                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.4)', transition: 'all 0.2s',
+                                    cursor: alert.url ? 'pointer' : 'default',
                                 }}
                                     onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(245,196,0,0.2)'; e.currentTarget.style.borderLeftColor = cfg.color }}
                                     onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.borderLeftColor = cfg.color }}
+                                    onClick={() => alert.url && window.open(alert.url, '_blank')}
                                 >
-                                    <div style={{ fontSize: 24, flexShrink: 0, background: cfg.bg, border: `1px solid ${cfg.border}`, width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8 }}>{alert.icon}</div>
+                                    <div style={{ fontSize: 27, flexShrink: 0, background: cfg.bg, border: `1px solid ${cfg.border}`, width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8 }}>{alert.icon}</div>
                                     <div style={{ flex: 1 }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                                             <span style={{
-                                                padding: '2px 8px', borderRadius: 4, fontSize: 11,
+                                                padding: '2px 8px', borderRadius: 4, fontSize: 14,
                                                 background: cfg.bg, color: cfg.color, fontWeight: 800, border: `1px solid ${cfg.border}`, textTransform: 'uppercase', letterSpacing: '0.05em'
                                             }}>{cfg.label}</span>
                                             <span style={{
-                                                padding: '2px 8px', borderRadius: 4, fontSize: 11,
+                                                padding: '2px 8px', borderRadius: 4, fontSize: 14,
                                                 background: D.cardAlt, color: D.textSec, fontWeight: 800, border: `1px solid ${D.border}`, textTransform: 'uppercase', letterSpacing: '0.05em'
                                             }}>{alert.category}</span>
-                                            <span style={{ color: D.textMut, fontSize: 12, marginLeft: 'auto', fontWeight: 600 }}>{alert.time}</span>
+                                            {alert.isLive && (
+                                                <span style={{
+                                                    padding: '2px 8px', borderRadius: 4, fontSize: 12,
+                                                    background: 'rgba(34,197,94,0.15)', color: '#22c55e', fontWeight: 800,
+                                                    border: '1px solid rgba(34,197,94,0.3)', textTransform: 'uppercase', letterSpacing: '0.05em'
+                                                }}>LIVE</span>
+                                            )}
+                                            <span style={{ color: D.textMut, fontSize: 15, marginLeft: 'auto', fontWeight: 600 }}>{alert.time}</span>
                                         </div>
-                                        <div style={{ color: D.textPri, fontWeight: 800, fontSize: 16, marginBottom: 6 }}>
+                                        <div style={{ color: D.textPri, fontWeight: 800, fontSize: 19, marginBottom: 6 }}>
                                             {alert.title}
                                         </div>
-                                        <div style={{ color: D.textSec, fontSize: 14, lineHeight: 1.6, marginBottom: alert.flights.length ? 12 : 0 }}>
+                                        <div style={{ color: D.textSec, fontSize: 17, lineHeight: 1.6, marginBottom: alert.flights && alert.flights.length ? 12 : 0 }}>
                                             {alert.message}
                                         </div>
-                                        {alert.flights.length > 0 && (
+                                        {alert.flights && alert.flights.length > 0 && (
                                             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                                                <span style={{ color: D.textMut, fontSize: 12, alignSelf: 'center', fontWeight: 700 }}>Affected:</span>
+                                                <span style={{ color: D.textMut, fontSize: 15, alignSelf: 'center', fontWeight: 700 }}>Affected:</span>
                                                 {alert.flights.map(f => (
                                                     <span key={f} style={{
                                                         padding: '2px 8px', borderRadius: 4,
                                                         background: D.cardAlt, border: `1px solid ${D.border}`,
-                                                        color: D.accent, fontSize: 12, fontWeight: 700,
+                                                        color: D.accent, fontSize: 15, fontWeight: 700,
                                                     }}>{f}</span>
                                                 ))}
                                             </div>
                                         )}
                                     </div>
-                                    <button onClick={() => setDismissed(p => new Set([...p, alert.id]))} style={{
+                                    <button onClick={(e) => { e.stopPropagation(); setDismissed(p => new Set([...p, alert.id])); }} style={{
                                         background: 'transparent', border: 'none', borderRadius: 4,
-                                        color: D.textMut, cursor: 'pointer', padding: '4px 8px', fontSize: 18,
+                                        color: D.textMut, cursor: 'pointer', padding: '4px 8px', fontSize: 21,
                                         flexShrink: 0, transition: 'color 0.2s'
                                     }}
                                         onMouseEnter={e => e.currentTarget.style.color = D.red}

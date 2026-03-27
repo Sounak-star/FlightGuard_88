@@ -3,6 +3,12 @@ import { loadFlightSchedule, findFlight, operatesOnDay } from '../utils/csvParse
 import { fetchWeather } from '../utils/weatherApi.js';
 import { predictFlight, generateTimeSeriesForecast } from '../utils/predictionEngine.js';
 import HolidayCalendar from './HolidayCalendar.jsx';
+import FlightMap from './FlightMap.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import { AIRPORTS } from '../data/constants.js';
+
+// Build a fast code → city lookup from the shared constants
+const CITY_NAMES = Object.fromEntries(AIRPORTS.map(a => [a.code, a.city]));
 
 const AIRLINES = [
     'GoAir', 'Air India', 'IndiGo', 'SpiceJet', 'Vistara',
@@ -11,7 +17,7 @@ const AIRLINES = [
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function RiskGauge({ score, color }) {
+function RiskGauge({ score, color, t }) {
     // Clamp score and prevent it from being exactly 0 so the SVG path renders properly
     const clampedScore = Math.max(0.01, Math.min(100, score || 0));
     // Calculate radians mapping [0, 100] to Pi -> 0 radians (180 to 0 degrees)
@@ -33,7 +39,7 @@ function RiskGauge({ score, color }) {
             />
             {/* Score text */}
             <text x="60" y="55" textAnchor="middle" fill="white" fontSize="18" fontWeight="bold">{Math.round(score)}</text>
-            <text x="60" y="68" textAnchor="middle" fill="#94a3b8" fontSize="8">RISK SCORE</text>
+            <text x="60" y="68" textAnchor="middle" fill="#94a3b8" fontSize="8">{t('riskScore')}</text>
         </svg>
     );
 }
@@ -43,8 +49,8 @@ function BreakdownBar({ label, value, max, color }) {
     return (
         <div style={{ marginBottom: '10px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                <span style={{ color: '#94a3b8', fontSize: '13px' }}>{label}</span>
-                <span style={{ color: 'white', fontSize: '13px', fontWeight: 600 }}>{value}/{max}</span>
+                <span style={{ color: '#94a3b8', fontSize: '16px' }}>{label}</span>
+                <span style={{ color: 'white', fontSize: '16px', fontWeight: 600 }}>{value}/{max}</span>
             </div>
             <div style={{ background: '#1e293b', borderRadius: '4px', height: '6px' }}>
                 <div style={{
@@ -57,6 +63,7 @@ function BreakdownBar({ label, value, max, color }) {
 }
 
 export default function FlightPredictor({ onPrediction }) {
+    const { t } = useLanguage();
     const [schedule, setSchedule] = useState([]);
     const [scheduleLoaded, setScheduleLoaded] = useState(false);
 
@@ -152,12 +159,9 @@ export default function FlightPredictor({ onPrediction }) {
     return (
         <section style={{ padding: '48px 0', fontFamily: "'Inter', sans-serif" }}>
             <div className="container">
-                <div style={{
-                    background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+                <div className="glass-panel animate-fade-in-up" autoFocus style={{
                     borderRadius: '16px',
                     padding: '36px',
-                    border: '1px solid rgba(255,255,255,0.06)',
-                    boxShadow: '0 20px 50px -12px rgba(0,0,0,0.2)',
                     position: 'relative',
                     overflow: 'hidden',
                 }}>
@@ -170,11 +174,11 @@ export default function FlightPredictor({ onPrediction }) {
                     }} />
                     {/* Header */}
                     <div style={{ textAlign: 'center', marginBottom: '32px', position: 'relative' }}>
-                        <h2 style={{ color: 'white', fontSize: '26px', fontWeight: 800, marginBottom: '8px', letterSpacing: '-0.03em' }}>
-                            Flight Risk Analysis
+                        <h2 style={{ color: 'white', fontSize: '29px', fontWeight: 800, marginBottom: '8px', letterSpacing: '-0.03em' }}>
+                            {t('flightRiskAnalysis')}
                         </h2>
-                        <p style={{ color: '#94a3b8', fontSize: '14px', fontWeight: 400 }}>
-                            Assess flight delay probability based on historical data and weather
+                        <p style={{ color: '#94a3b8', fontSize: '17px', fontWeight: 400 }}>
+                            {t('flightRiskSubtitle')}
                         </p>
                     </div>
 
@@ -184,8 +188,8 @@ export default function FlightPredictor({ onPrediction }) {
 
                             {/* Airline */}
                             <div>
-                                <label style={{ color: '#94a3b8', fontSize: '11px', display: 'block', marginBottom: '8px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                                    AIRLINE
+                                <label style={{ color: '#94a3b8', fontSize: '14px', display: 'block', marginBottom: '8px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                                    {t('airline')}
                                 </label>
                                 <select
                                     id="tour-step-1"
@@ -193,13 +197,13 @@ export default function FlightPredictor({ onPrediction }) {
                                     onChange={e => setAirline(e.target.value)}
                                     style={inputStyle}
                                 >
-                                    {AIRLINES.map(a => <option key={a} value={a} style={{ background: '#0f172a', color: 'white' }}>{a}</option>)}
-                                    <option value="__custom__" style={{ background: '#0f172a', color: 'white' }}>Other (type below)</option>
+                                    {AIRLINES.map(a => <option key={a} value={a} style={{ background: '#111111', color: 'white' }}>{a}</option>)}
+                                    <option value="__custom__" style={{ background: '#111111', color: 'white' }}>{t('otherTypBelow')}</option>
                                 </select>
                                 {airline === '__custom__' && (
                                     <input
                                         type="text"
-                                        placeholder="Enter airline name"
+                                        placeholder={t('enterAirlineName')}
                                         value={customAirline}
                                         onChange={e => setCustomAirline(e.target.value)}
                                         style={{ ...inputStyle, marginTop: '8px' }}
@@ -209,8 +213,8 @@ export default function FlightPredictor({ onPrediction }) {
 
                             {/* Flight Number */}
                             <div>
-                                <label style={{ color: '#94a3b8', fontSize: '11px', display: 'block', marginBottom: '8px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                                    FLIGHT NUMBER
+                                <label style={{ color: '#94a3b8', fontSize: '14px', display: 'block', marginBottom: '8px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                                    {t('flightNumber')}
                                 </label>
                                 <input
                                     type="text"
@@ -223,14 +227,14 @@ export default function FlightPredictor({ onPrediction }) {
 
                             {/* Date */}
                             <div>
-                                <label style={{ color: '#94a3b8', fontSize: '11px', display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                                    <span>DATE</span>
+                                <label style={{ color: '#94a3b8', fontSize: '11px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                                    <span>{t('date')}</span>
                                     <button
                                         type="button"
                                         onClick={() => setShowCalendar(true)}
                                         style={{ background: 'none', border: 'none', color: '#60a5fa', fontSize: '11px', cursor: 'pointer', padding: 0, fontWeight: 600, textDecoration: 'underline' }}
                                     >
-                                        View Calendar
+                                        {t('viewCalendar')}
                                     </button>
                                 </label>
                                 <input
@@ -249,18 +253,21 @@ export default function FlightPredictor({ onPrediction }) {
                                 type="submit"
                                 disabled={loading || !scheduleLoaded}
                                 style={{
-                                    background: loading ? '#64748b' : '#2563eb',
+                                    background: loading ? 'rgba(255,255,255,0.1)' : 'var(--accent-primary)',
                                     color: 'white',
-                                    border: 'none',
-                                    borderRadius: '6px',
-                                    padding: '12px 32px',
-                                    fontSize: '15px',
-                                    fontWeight: 600,
+                                    border: loading ? '1px solid rgba(255,255,255,0.2)' : 'none',
+                                    borderRadius: '8px',
+                                    padding: '14px 36px',
+                                    fontSize: '18px',
+                                    fontWeight: 700,
                                     cursor: loading ? 'not-allowed' : 'pointer',
-                                    transition: 'background 0.2s'
+                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                    boxShadow: loading ? 'none' : '0 8px 25px rgba(var(--accent-rgb), 0.4)'
                                 }}
+                                onMouseOver={e => { if(!loading) { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 30px rgba(var(--accent-rgb), 0.6)'; } }}
+                                onMouseOut={e => { if(!loading) { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 25px rgba(var(--accent-rgb), 0.4)'; } }}
                             >
-                                {!scheduleLoaded ? '⏳ Loading Schedule...' : loading ? '🔄 Analysing...' : '🔍 Predict Flight Risk'}
+                                {!scheduleLoaded ? t('loadingSchedule') : loading ? t('analysing') : t('predictFlightRisk')}
                             </button>
                         </div>
                     </form>
@@ -278,7 +285,7 @@ export default function FlightPredictor({ onPrediction }) {
 
                     {/* Result */}
                     {result && (
-                        <ResultCard result={result} />
+                        <ResultCard result={result} t={t} />
                     )}
 
                     {/* Calendar Modal */}
@@ -291,13 +298,54 @@ export default function FlightPredictor({ onPrediction }) {
     );
 }
 
-function ResultCard({ result }) {
+function ResultCard({ result, t }) {
+    const { lang } = useLanguage();
     const { flight, prediction, timeSeries, weather, dayName, doesOperate, date } = result;
     const { riskScore, riskLevel, riskLabel, riskColor, cancelProb, delayProb, estimatedDelay, breakdown, historicalStats, holidayName } = prediction;
 
     const weatherIcon = weather
         ? `https://openweathermap.org/img/wn/${weather.icon}@2x.png`
         : null;
+
+    const handleSpeak = () => {
+        if (!('speechSynthesis' in window)) {
+            alert("Sorry, your browser doesn't support text to speech!");
+            return;
+        }
+        window.speechSynthesis.cancel();
+        
+        const verdict = cancelProb >= 60
+            ? t('highCancellation')
+            : cancelProb >= 35
+                ? t('significantRisk')
+                : cancelProb >= 15
+                    ? t('moderateRisk')
+                    : t('flightSafe');
+                    
+        const template = t('spokenStatus') || t('flightSafe');
+        const textToSpeak = template
+            .replace('{airline}', flight.airline)
+            .replace('{flightNumber}', flight.flightNumber)
+            .replace('{origin}', flight.origin)
+            .replace('{destination}', flight.destination)
+            .replace('{verdict}', verdict)
+            .replace('{estimatedDelay}', estimatedDelay);
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        
+        const langMap = {
+            'en': 'en-IN',
+            'hi': 'hi-IN',
+            'ta': 'ta-IN',
+            'te': 'te-IN',
+            'sa': 'hi-IN',
+            'ur': 'ur-PK'
+        };
+        utterance.lang = langMap[lang] || 'en-US';
+        utterance.rate = 0.9;
+        
+        window.speechSynthesis.speak(utterance);
+    };
 
     return (
         <div style={{
@@ -318,28 +366,36 @@ function ResultCard({ result }) {
                 justifyContent: 'space-between',
             }}>
                 <div>
-                    <div style={{ color: '#94a3b8', fontSize: '12px', marginBottom: '4px' }}>FLIGHT</div>
-                    <div style={{ color: 'white', fontSize: '22px', fontWeight: 700 }}>
+                    <div style={{ color: '#94a3b8', fontSize: '15px', marginBottom: '4px' }}>{t('flight')}</div>
+                    <div style={{ color: 'white', fontSize: '25px', fontWeight: 700 }}>
                         {flight.airline} {flight.flightNumber}
                     </div>
-                    <div style={{ color: '#94a3b8', fontSize: '14px' }}>
-                        {flight.origin} → {flight.destination}
+                    <div style={{ color: '#94a3b8', fontSize: '17px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span>
+                            <span style={{ color: 'white', fontWeight: 700 }}>{flight.origin}</span>
+                            {CITY_NAMES[flight.origin] && <div style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', fontWeight: 600, marginTop: '1px' }}>{CITY_NAMES[flight.origin]}</div>}
+                        </span>
+                        <span>→</span>
+                        <span>
+                            <span style={{ color: 'white', fontWeight: 700 }}>{flight.destination}</span>
+                            {CITY_NAMES[flight.destination] && <div style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', fontWeight: 600, marginTop: '1px' }}>{CITY_NAMES[flight.destination]}</div>}
+                        </span>
                     </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                    <div style={{ color: '#94a3b8', fontSize: '12px', marginBottom: '4px' }}>DEPARTURE</div>
-                    <div style={{ color: 'white', fontSize: '22px', fontWeight: 700 }}>
+                    <div style={{ color: '#94a3b8', fontSize: '15px', marginBottom: '4px' }}>{t('departure')}</div>
+                    <div style={{ color: 'white', fontSize: '25px', fontWeight: 700 }}>
                         {flight.scheduledDepartureTime || 'N/A'}
                     </div>
-                    <div style={{ color: '#94a3b8', fontSize: '13px' }}>{date}</div>
+                    <div style={{ color: '#94a3b8', fontSize: '16px' }}>{date}</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                    <div style={{ color: '#94a3b8', fontSize: '12px', marginBottom: '4px' }}>OPERATES {dayName.toUpperCase()}?</div>
+                    <div style={{ color: '#94a3b8', fontSize: '15px', marginBottom: '4px' }}>{t('operatesOn')} {dayName.toUpperCase()}?</div>
                     <div style={{
-                        fontSize: '20px', fontWeight: 700,
+                        fontSize: '23px', fontWeight: 700,
                         color: doesOperate ? '#10b981' : '#ef4444'
                     }}>
-                        {doesOperate ? '✅ Yes' : '❌ Not Scheduled'}
+                        {doesOperate ? t('yes') : t('notScheduled')}
                     </div>
                 </div>
                 <div style={{
@@ -349,8 +405,13 @@ function ResultCard({ result }) {
                     padding: '10px 20px',
                     textAlign: 'center',
                 }}>
-                    <div style={{ color: riskColor, fontSize: '22px', fontWeight: 800 }}>{riskLabel}</div>
+                    <div style={{ color: riskColor, fontSize: '25px', fontWeight: 800 }}>{riskLabel}</div>
                 </div>
+            </div>
+
+            {/* Interactive Flight Map */}
+            <div style={{ marginBottom: '24px' }}>
+                <FlightMap origin={flight.origin} destination={flight.destination} riskColor={riskColor} />
             </div>
 
             {/* Main prediction grid */}
@@ -358,14 +419,14 @@ function ResultCard({ result }) {
 
                 {/* Risk gauge card */}
                 <div style={cardStyle}>
-                    <h3 style={cardTitle}>Overall Risk Score</h3>
+                    <h3 style={cardTitle}>{t('overallRiskScore')}</h3>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-                        <RiskGauge score={riskScore} color={riskColor} />
+                        <RiskGauge score={riskScore} color={riskColor} t={t} />
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%' }}>
-                            <StatBox label="Cancellation Prob." value={`${cancelProb}%`} color={riskColor} />
-                            <StatBox label="Delay Prob." value={`${delayProb}%`} color="#f59e0b" />
+                            <StatBox label={t('cancellationProb')} value={`${cancelProb}%`} color={riskColor} />
+                            <StatBox label={t('delayProb')} value={`${delayProb}%`} color="#f59e0b" />
                             {estimatedDelay > 0 && (
-                                <StatBox label="Est. Delay" value={`${estimatedDelay} min`} color="#8b5cf6" />
+                                <StatBox label={t('estDelay')} value={`${estimatedDelay} min`} color="#8b5cf6" />
                             )}
                         </div>
                     </div>
@@ -373,33 +434,33 @@ function ResultCard({ result }) {
 
                 {/* Risk breakdown card */}
                 <div style={cardStyle}>
-                    <h3 style={cardTitle}>Risk Breakdown</h3>
+                    <h3 style={cardTitle}>{t('riskBreakdown')}</h3>
                     {breakdown.holiday > 0 && (
                         <div style={{ marginBottom: '16px', padding: '10px 14px', background: 'rgba(249,115,22,0.1)', border: '1px solid rgba(249,115,22,0.3)', borderRadius: '8px' }}>
-                            <div style={{ color: '#fdba74', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>⚠️ HOLIDAY RUSH PENALTY</div>
-                            <div style={{ color: '#ffedd5', fontSize: '13px' }}>{holidayName} — High expected traffic and congestion delays. (+{breakdown.holiday} risk pts)</div>
+                            <div style={{ color: '#fdba74', fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>{t('holidayRushPenalty')}</div>
+                            <div style={{ color: '#ffedd5', fontSize: '16px' }}>{holidayName} — High expected traffic and congestion delays. (+{breakdown.holiday} risk pts)</div>
                         </div>
                     )}
-                    <BreakdownBar label="🌤️ Weather" value={breakdown.weather} max={40} color="#3b82f6" />
-                    <BreakdownBar label="✈️ Airline Reliability" value={breakdown.airline} max={20} color="#8b5cf6" />
-                    <BreakdownBar label="🌧️ Season/Month" value={breakdown.season} max={22} color="#06b6d4" />
-                    <BreakdownBar label="⏰ Time of Day" value={breakdown.timeOfDay} max={15} color="#f59e0b" />
-                    <BreakdownBar label="📅 Day of Week" value={breakdown.dayOfWeek} max={10} color="#10b981" />
-                    <BreakdownBar label="🗺️ Route Risk" value={breakdown.route} max={10} color="#f97316" />
+                    <BreakdownBar label={`🌤️ ${t('weather')}`} value={breakdown.weather} max={40} color="var(--accent-primary)" />
+                    <BreakdownBar label={`✈️ ${t('airlineReliability')}`} value={breakdown.airline} max={20} color="#8b5cf6" />
+                    <BreakdownBar label={`🌧️ ${t('seasonMonth')}`} value={breakdown.season} max={22} color="#06b6d4" />
+                    <BreakdownBar label={`⏰ ${t('timeOfDay')}`} value={breakdown.timeOfDay} max={15} color="#f59e0b" />
+                    <BreakdownBar label={`📅 ${t('dayOfWeek')}`} value={breakdown.dayOfWeek} max={10} color="#10b981" />
+                    <BreakdownBar label={`🗺️ ${t('routeRisk')}`} value={breakdown.route} max={10} color="#f97316" />
                 </div>
 
                 {/* Weather card */}
                 <div style={cardStyle}>
-                    <h3 style={cardTitle}>Live Weather at {flight.origin}</h3>
+                    <h3 style={cardTitle}>{t('liveWeatherAt')} {flight.origin}{CITY_NAMES[flight.origin] ? ` — ${CITY_NAMES[flight.origin]}` : ''}</h3>
                     {weather ? (
                         <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
                                 {weatherIcon && <img src={weatherIcon} alt={weather.condition} width={60} height={60} />}
                                 <div>
-                                    <div style={{ color: 'white', fontSize: '20px', fontWeight: 700, textTransform: 'capitalize' }}>
+                                    <div style={{ color: 'white', fontSize: '23px', fontWeight: 700, textTransform: 'capitalize' }}>
                                         {weather.condition}
                                     </div>
-                                    <div style={{ color: '#94a3b8', fontSize: '14px' }}>{weather.temperature}°C</div>
+                                    <div style={{ color: '#94a3b8', fontSize: '17px' }}>{weather.temperature}°C</div>
                                 </div>
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -411,19 +472,19 @@ function ResultCard({ result }) {
                         </div>
                     ) : (
                         <div style={{ color: '#94a3b8', textAlign: 'center', padding: '20px' }}>
-                            Weather data unavailable — using estimated risk
+                            {t('weatherUnavailable')}
                         </div>
                     )}
 
                     {/* Historical stats */}
                     {historicalStats && (
                         <div style={{ marginTop: '16px', padding: '12px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px' }}>
-                            <div style={{ color: '#94a3b8', fontSize: '12px', marginBottom: '8px' }}>
-                                HISTORICAL (DGCA DATA) — {historicalStats.name}
+                            <div style={{ color: '#94a3b8', fontSize: '15px', marginBottom: '8px' }}>
+                                {t('historicalDgca')} — {historicalStats.name}
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                                <WeatherStat label="Avg Cancel Rate" value={`${historicalStats.cancelRate}%`} />
-                                <WeatherStat label="Avg Delay Rate" value={`${historicalStats.delayRate}%`} />
+                                <WeatherStat label={t('avgCancelRate')} value={`${historicalStats.cancelRate}%`} />
+                                <WeatherStat label={t('avgDelayRate')} value={`${historicalStats.delayRate}%`} />
                             </div>
                         </div>
                     )}
@@ -434,15 +495,15 @@ function ResultCard({ result }) {
             {timeSeries && timeSeries.length > 0 && (
                 <div style={{ ...cardStyle, marginTop: '20px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                        <h3 style={{ ...cardTitle, marginBottom: 0 }}>7-Day Route Forecast</h3>
-                        <div style={{ color: '#94a3b8', fontSize: '12px' }}>Comparing near-future travel dates</div>
+                        <h3 style={{ ...cardTitle, marginBottom: 0 }}>{t('sevenDayForecast')}</h3>
+                        <div style={{ color: '#94a3b8', fontSize: '15px' }}>{t('comparingDates')}</div>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', height: '180px', paddingTop: '20px' }}>
                         {timeSeries.map((day, idx) => (
                             <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', margin: '0 6px', position: 'relative' }}>
                                 {/* Tooltip hover effect could go here */}
-                                <div style={{ color: day.color, fontSize: '16px', fontWeight: 800, marginBottom: '6px' }}>{day.score}</div>
+                                <div style={{ color: day.color, fontSize: '19px', fontWeight: 800, marginBottom: '6px' }}>{day.score}</div>
                                 <div style={{
                                     width: '100%', maxWidth: '40px',
                                     height: `${Math.max(10, day.score * 1.3)}px`,
@@ -454,14 +515,14 @@ function ResultCard({ result }) {
                                     position: 'relative',
                                 }}>
                                     {day.isHoliday && (
-                                        <div style={{ position: 'absolute', top: '-14px', width: '100%', textAlign: 'center', fontSize: '12px' }}>✨</div>
+                                        <div style={{ position: 'absolute', top: '-14px', width: '100%', textAlign: 'center', fontSize: '15px' }}>✨</div>
                                     )}
                                 </div>
                                 <div style={{ marginTop: '12px', textAlign: 'center' }}>
-                                    <div style={{ color: idx === 0 ? 'white' : '#94a3b8', fontSize: '13px', fontWeight: idx === 0 ? 700 : 500 }}>
-                                        {idx === 0 ? 'Today' : day.dayName}
+                                    <div style={{ color: idx === 0 ? 'white' : '#94a3b8', fontSize: '16px', fontWeight: idx === 0 ? 700 : 500 }}>
+                                        {idx === 0 ? t('today') : day.dayName}
                                     </div>
-                                    <div style={{ color: '#64748b', fontSize: '11px' }}>{day.dateLabel}</div>
+                                    <div style={{ color: '#64748b', fontSize: '14px' }}>{day.dateLabel}</div>
                                 </div>
                             </div>
                         ))}
@@ -477,21 +538,31 @@ function ResultCard({ result }) {
                 background: `linear-gradient(135deg, ${riskColor}22, ${riskColor}11)`,
                 border: `1px solid ${riskColor}50`,
                 textAlign: 'center',
+                position: 'relative',
             }}>
-                <div style={{ fontSize: '28px', marginBottom: '8px' }}>
+                <button 
+                    onClick={handleSpeak}
+                    title={t('listenStatus')}
+                    style={{ position: 'absolute', top: '16px', right: '16px', background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '44px', height: '44px', fontSize: '20px', cursor: 'pointer', transition: 'background 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    onMouseOver={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
+                    onMouseOut={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
+                >
+                    🔊
+                </button>
+                <div style={{ fontSize: '31px', marginBottom: '8px' }}>
                     {cancelProb >= 60 ? '🚫' : cancelProb >= 35 ? '⚠️' : cancelProb >= 15 ? '🟡' : '✅'}
                 </div>
-                <div style={{ color: 'white', fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>
+                <div style={{ color: 'white', fontSize: '21px', fontWeight: 700, marginBottom: '6px' }}>
                     {cancelProb >= 60
-                        ? 'High chance of cancellation — consider alternatives'
+                        ? t('highCancellation')
                         : cancelProb >= 35
-                            ? 'Significant disruption risk — monitor closely'
+                            ? t('significantRisk')
                             : cancelProb >= 15
-                                ? 'Moderate risk — check for updates before travel'
-                                : 'Flight looks safe — low disruption probability'}
+                                ? t('moderateRisk')
+                                : t('flightSafe')}
                 </div>
-                <div style={{ color: '#94a3b8', fontSize: '14px' }}>
-                    AI confidence based on live weather + historical airline performance + seasonal patterns
+                <div style={{ color: '#94a3b8', fontSize: '17px' }}>
+                    {t('aiConfidence')}
                 </div>
             </div>
         </div>
@@ -504,8 +575,8 @@ function StatBox({ label, value, color }) {
             background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '10px 12px',
             border: `1px solid ${color}30`,
         }}>
-            <div style={{ color: '#94a3b8', fontSize: '11px', marginBottom: '4px' }}>{label}</div>
-            <div style={{ color, fontSize: '22px', fontWeight: 800 }}>{value}</div>
+            <div style={{ color: '#94a3b8', fontSize: '14px', marginBottom: '4px' }}>{label}</div>
+            <div style={{ color, fontSize: '25px', fontWeight: 800 }}>{value}</div>
         </div>
     );
 }
@@ -513,25 +584,27 @@ function StatBox({ label, value, color }) {
 function WeatherStat({ label, value }) {
     return (
         <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '8px 10px' }}>
-            <div style={{ color: '#94a3b8', fontSize: '11px' }}>{label}</div>
-            <div style={{ color: 'white', fontSize: '14px', fontWeight: 600 }}>{value}</div>
+            <div style={{ color: '#94a3b8', fontSize: '14px' }}>{label}</div>
+            <div style={{ color: 'white', fontSize: '17px', fontWeight: 600 }}>{value}</div>
         </div>
     );
 }
 
 const inputStyle = {
     width: '100%',
-    background: 'rgba(255,255,255,0.06)',
-    border: '2px solid rgba(255,255,255,0.08)',
-    borderRadius: '10px',
-    padding: '12px 16px',
+    background: 'rgba(255,255,255,0.03)',
+    backdropFilter: 'blur(10px)',
+    border: '1px solid rgba(255,255,255,0.08)',
+    borderRadius: '8px',
+    padding: '14px 18px',
     color: 'white',
-    fontSize: '14px',
+    fontSize: '17px',
     fontFamily: "'Inter', sans-serif",
     fontWeight: 500,
     outline: 'none',
     boxSizing: 'border-box',
     transition: 'all 0.3s',
+    boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.1)',
 };
 
 const cardStyle = {
@@ -544,7 +617,7 @@ const cardStyle = {
 
 const cardTitle = {
     color: '#94a3b8',
-    fontSize: '11px',
+    fontSize: '14px',
     fontWeight: 800,
     letterSpacing: '0.1em',
     textTransform: 'uppercase',

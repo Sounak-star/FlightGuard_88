@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { LanguageProvider, useLanguage } from './context/LanguageContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import Header from './components/Header.jsx';
 import StatsPanel from './components/StatsPanel.jsx';
 import SearchBar from './components/SearchBar.jsx';
@@ -10,12 +12,16 @@ import FlightPredictor from './components/FlightPredictor.jsx';
 import Analytics from './components/Analytics.jsx';
 import Alerts from './components/Alerts.jsx';
 import LiveTracker from './components/LiveTracker.jsx';
+import About from './components/About.jsx';
 import AuthPage from './components/AuthPage.jsx';
 import ProfilePage from './components/ProfilePage.jsx';
+import AirportHeatmap from './components/AirportHeatmap.jsx';
 import OnboardingTour from './components/OnboardingTour.jsx';
+import IndiaFlightMap from './components/IndiaFlightMap.jsx';
 import { fetchAviationNews } from './utils/newsApi.js';
 import { fetchWeather } from './utils/weatherApi.js';
 import { addToHistory } from './utils/authService.js';
+import { fetchMultiAirportStatus, fetchLiveFlightAlerts, newsToAlerts } from './utils/aviationstackApi.js';
 import {
     generateInitialFlights,
     generateWeatherData,
@@ -32,9 +38,12 @@ function generateAirportStatuses() {
     }));
 }
 
+const WEATHER_CITIES = ['Delhi', 'Goa', 'Kolkata', 'Mumbai', 'Bengaluru', 'Chennai'];
+
 // ─── Inner App (needs auth context) ─────────────────────────────────────────
 function AppInner() {
     const { user } = useAuth();
+    const { t } = useLanguage();
     const [currentPage, setCurrentPage] = useState('dashboard');
 
     const [flights, setFlights] = useState(() => generateInitialFlights(12));
@@ -43,19 +52,51 @@ function AppInner() {
     const [news, setNews] = useState(() => randomChoices(NEWS_TOPICS, 5));
     const [lastUpdate, setLastUpdate] = useState(() => new Date());
     const [selectedFlight, setSelectedFlight] = useState(null);
+    const [cityIndex, setCityIndex] = useState(0);
+    const [liveAlerts, setLiveAlerts] = useState([]);
+    const [alarmingNews, setAlarmingNews] = useState([]);
 
     // Fetch real aviation news on mount
     useEffect(() => {
         fetchAviationNews().then(liveNews => {
-            if (liveNews && liveNews.length > 0) setNews(liveNews);
+            if (liveNews && liveNews.length > 0) {
+                setNews(liveNews);
+                // Convert alarming (negative) news to alert objects
+                setAlarmingNews(newsToAlerts(liveNews));
+            }
         });
     }, []);
 
-    // Fetch real weather data on mount
+    // Fetch real airport statuses from AviationStack on mount
     useEffect(() => {
-        fetchWeather('Delhi').then(liveWeather => {
+        const topAirports = [
+            { code: 'DEL', name: 'Indira Gandhi International' },
+            { code: 'BOM', name: 'Chhatrapati Shivaji Maharaj International' },
+            { code: 'BLR', name: 'Kempegowda International' },
+        ];
+        fetchMultiAirportStatus(topAirports).then(statuses => {
+            if (statuses && statuses.length > 0) {
+                setAirportStatuses(statuses);
+            }
+        });
+    }, []);
+
+    // Fetch live flight delay alerts from AviationStack on mount
+    useEffect(() => {
+        fetchLiveFlightAlerts(['DEL', 'BOM', 'BLR']).then(alerts => {
+            if (alerts && alerts.length > 0) {
+                setLiveAlerts(alerts);
+            }
+        });
+    }, []);
+
+    // Fetch real weather data when city changes
+    useEffect(() => {
+        const currentCity = WEATHER_CITIES[cityIndex];
+        fetchWeather(currentCity).then(liveWeather => {
             if (liveWeather) {
                 setWeather({
+                    city: currentCity,
                     condition: liveWeather.conditionMain,
                     temperature: liveWeather.temperature,
                     visibility: Math.round(liveWeather.visibility / 1609),
@@ -63,8 +104,22 @@ function AppInner() {
                     precipitation: liveWeather.humidity,
                     isLive: true,
                 });
+            } else {
+                // Keep existing weather but update mock city name if failure 
+                setWeather(prev => ({
+                    ...prev,
+                    city: currentCity
+                }));
             }
         });
+    }, [cityIndex]);
+
+    // Rotate city every 10 seconds for the weather widget
+    useEffect(() => {
+        const cityInterval = setInterval(() => {
+            setCityIndex(prev => (prev + 1) % WEATHER_CITIES.length);
+        }, 10000);
+        return () => clearInterval(cityInterval);
     }, []);
 
     // Filter / sort state
@@ -147,11 +202,17 @@ function AppInner() {
             {/* ── PROFILE PAGE ── */}
             {currentPage === 'profile' && user && <ProfilePage onNavigate={setCurrentPage} />}
 
+            {/* ── HEATMAP PAGE ── */}
+            {currentPage === 'heatmap' && <AirportHeatmap />}
+
             {/* ── ANALYTICS PAGE ── */}
             {currentPage === 'analytics' && <Analytics />}
 
             {/* ── ALERTS PAGE ── */}
-            {currentPage === 'alerts' && <Alerts />}
+            {currentPage === 'alerts' && <Alerts liveAlerts={liveAlerts} alarmingNews={alarmingNews} />}
+
+            {/* ── ABOUT PAGE ── */}
+            {currentPage === 'about' && <About />}
 
             {/* ── LIVE TRACKER PAGE ── */}
             {currentPage === 'livetracker' && <LiveTracker news={news} />}
@@ -159,17 +220,20 @@ function AppInner() {
             {/* ── DASHBOARD PAGE ── */}
             {currentPage === 'dashboard' && (
                 <>
-                    <section className="hero">
+                    <div className="main-content-layout">
+                        <section className="hero">
                         <div className="container">
-                            <h1 className="hero-title">Flight Guard System</h1>
+                            <h1 className="hero-title">{t('heroTitle')}</h1>
                             <p className="hero-subtitle">
-                                Monitor and track flight delays and airport conditions
+                                {t('heroSubtitle')}
                             </p>
                             <StatsPanel flights={flights} lastUpdate={lastUpdate} />
                         </div>
                     </section>
 
                     <FlightPredictor onPrediction={handlePrediction} />
+
+                    <IndiaFlightMap flights={flights} />
 
                     <main className="dashboard">
                         <div className="container">
@@ -182,11 +246,12 @@ function AppInner() {
                                 onSortChange={setSortBy}
                             />
                             <div className="update-text" style={{ fontSize: '0.8rem', color: '#666', marginBottom: '1rem' }}>
-                                Last updated: {lastUpdate.toLocaleTimeString()}
+                                {t('lastUpdatedAt')}: {lastUpdate.toLocaleTimeString()}
                             </div>
                             <FlightGrid flights={filteredFlights} onSelect={setSelectedFlight} />
                         </div>
                     </main>
+                    </div>
 
                     <Sidebar
                         weather={weather}
@@ -207,9 +272,13 @@ function AppInner() {
 // ─── Root App with Provider ───────────────────────────────────────────────────
 function App() {
     return (
-        <AuthProvider>
-            <AppInner />
-        </AuthProvider>
+        <LanguageProvider>
+            <ThemeProvider>
+                <AuthProvider>
+                    <AppInner />
+                </AuthProvider>
+            </ThemeProvider>
+        </LanguageProvider>
     );
 }
 

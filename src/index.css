@@ -1,14 +1,41 @@
 /* ==================== CSS Custom Properties ==================== */
 :root {
-    /* Dark Charcoal + Yellow/Gold Color Palette */
+    /* Theme variables for the customizer (Blue is default) */
+    --accent-primary: #3b82f6; 
+    --accent-secondary: #6366f1;
+    --accent-rgb: 59, 130, 246;
+
+    /* Legacy Dark Charcoal + Yellow/Gold Color Palette */
     --primary-color: #111111;
     --secondary-color: #1a1a1a;
-    --accent-color: #F5C400;
-    --accent-hover: #FFD740;
-    --accent-gradient: linear-gradient(135deg, #F5C400, #FFD740);
+    --accent-color: var(--accent-primary);
+    --accent-hover: var(--accent-secondary);
+    --accent-gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
     --success-color: #22c55e;
     --warning-color: #f59e0b;
     --danger-color: #ef4444;
+}
+
+:root[data-theme="green"] {
+    --accent-primary: #22c55e;
+    --accent-secondary: #10b981;
+    --accent-rgb: 34, 197, 94;
+}
+
+:root[data-theme="purple"] {
+    --accent-primary: #a855f7;
+    --accent-secondary: #d946ef;
+    --accent-rgb: 168, 85, 247;
+}
+
+:root[data-theme="gold"] {
+    --accent-primary: #f5c400;
+    --accent-secondary: #ffd740;
+    --accent-rgb: 245, 196, 0;
+}
+
+/* Base styles continuation */
+:root {
 
     /* Dark Background Tones */
     --bg-primary: #111111;
@@ -20,8 +47,8 @@
 
     /* Text Colors */
     --text-primary: #f0f0f0;
-    --text-secondary: #a0a0a0;
-    --text-muted: #666666;
+    --text-secondary: #c0c0c0;
+    --text-muted: #999999;
 
     /* Border Colors */
     --border-color: rgba(255, 255, 255, 0.07);
@@ -159,15 +186,62 @@
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--bg-primary);
+    margin: 0;
+    font-family: 'Inter', sans-serif;
     color: var(--text-primary);
-    line-height: 1.6;
+    background-color: #050505;
+    background-image: 
+        radial-gradient(ellipse at top left, rgba(var(--accent-rgb), 0.12) 0%, transparent 40%),
+        radial-gradient(ellipse at bottom right, rgba(var(--accent-rgb), 0.08) 0%, transparent 40%);
+    background-attachment: fixed;
+    height: 100%;
     min-height: 100vh;
-    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     letter-spacing: -0.011em;
+}
+
+/* --- Premium Glassmorphism Utilities --- */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.015);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-header {
+    background: rgba(10, 10, 10, 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* --- Smooth Animations --- */
+.animate-fade-in-up {
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
 }
 
 .container {
@@ -191,7 +265,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 60px;
+    height: 70px;
 }
 
 .logo {
@@ -223,15 +297,16 @@ body {
 
 .nav-links {
     display: flex;
+    align-items: center;
     gap: 2px;
 }
 
 .nav-link {
-    color: #888888;
+    color: #aaaaaa;
     text-decoration: none;
     font-weight: 500;
-    font-size: 0.85rem;
-    padding: 7px 16px;
+    font-size: 1rem;
+    padding: 10px 20px;
     border-radius: 6px;
     background: transparent;
     border: 1px solid transparent;
@@ -257,7 +332,7 @@ body {
 .hero {
     padding: var(--spacing-xl) 0 var(--spacing-lg);
     text-align: center;
-    background: #111111;
+    background: transparent;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     position: relative;
     overflow: hidden;
@@ -287,8 +362,8 @@ body {
 }
 
 .hero-subtitle {
-    font-size: 1.05rem;
-    color: #888888;
+    font-size: 1.2rem;
+    color: #aaaaaa;
     margin-bottom: var(--spacing-md);
     font-weight: 400;
     letter-spacing: -0.01em;
@@ -306,14 +381,16 @@ body {
 }
 
 .stat-card {
-    background: #1e1e1e;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.015);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-md);
     padding: 20px 24px;
     display: flex;
     align-items: center;
     gap: 18px;
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     transition: all var(--transition-normal);
     animation: fadeInUp 0.5s ease both;
     position: relative;
@@ -395,10 +472,11 @@ body {
 
 .stat-content {
     flex: 1;
+    text-align: left;
 }
 
 .stat-label {
-    font-size: 0.7rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -415,7 +493,7 @@ body {
 }
 
 .stat-value.small {
-    font-size: 1.2rem;
+    font-size: 1.4rem;
     font-weight: 700;
 }
 
@@ -424,22 +502,27 @@ body {
 }
 
 /* ==================== Dashboard Section ==================== */
-.dashboard {
-    padding: var(--spacing-lg) 0;
+.main-content-layout {
     margin-right: 360px;
     transition: margin-right var(--transition-normal);
+}
+
+.dashboard {
+    padding: var(--spacing-lg) 0;
     animation: fadeIn 0.4s ease both;
 }
 
 /* ==================== Search Section ==================== */
 .search-section {
+    display: flex;
+    gap: var(--spacing-md);
     margin-bottom: var(--spacing-lg);
     animation: fadeInUp 0.5s ease 0.2s both;
 }
 
 .search-bar {
     position: relative;
-    margin-bottom: var(--spacing-md);
+    flex: 1;
 }
 
 .search-icon {
@@ -456,16 +539,17 @@ body {
 
 .search-input {
     width: 100%;
-    padding: 12px 18px 12px 52px;
-    background: #1e1e1e;
+    padding: 14px 18px 14px 56px;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-md);
     color: #f0f0f0;
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-family: 'Inter', sans-serif;
     font-weight: 500;
     transition: all var(--transition-normal);
-    box-shadow: var(--shadow-sm);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .search-input:focus {
@@ -483,25 +567,28 @@ body {
 .filter-controls {
     display: flex;
     gap: 12px;
+    width: 320px;
 }
 
 .filter-select {
     flex: 1;
-    padding: 11px 16px;
-    background: #1e1e1e;
+    padding: 13px 16px;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-md);
     color: #f0f0f0;
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-family: 'Inter', sans-serif;
     font-weight: 500;
     cursor: pointer;
     transition: all var(--transition-fast);
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 12 12'%3E%3Cpath fill='%23aaaaaa' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 14px center;
     padding-right: 36px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .filter-select:focus {
@@ -528,13 +615,15 @@ body {
 }
 
 .flight-card {
-    background: #1e1e1e;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.015);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-md);
     padding: 20px 24px;
     transition: all var(--transition-normal);
     cursor: pointer;
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     position: relative;
     overflow: hidden;
     animation: fadeInUp 0.4s ease both;
@@ -596,15 +685,15 @@ body {
 
 .airline {
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     margin-top: 3px;
     font-weight: 500;
 }
 
 .risk-badge {
-    padding: 5px 14px;
+    padding: 6px 16px;
     border-radius: var(--radius-sm);
-    font-size: 0.68rem;
+    font-size: 1rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -654,8 +743,8 @@ body {
 
 .route-arrow {
     flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.2));
     position: relative;
     border-radius: 2px;
 }
@@ -703,7 +792,7 @@ body {
 }
 
 .detail-label {
-    font-size: 0.68rem;
+    font-size: 1rem;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -712,7 +801,7 @@ body {
 }
 
 .detail-value {
-    font-size: 1rem;
+    font-size: 1.25rem;
     font-weight: 700;
     color: var(--text-primary);
 }
@@ -726,7 +815,7 @@ body {
 }
 
 .prediction-text {
-    font-size: 0.7rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: #f87171;
     text-transform: uppercase;
@@ -734,7 +823,7 @@ body {
 }
 
 .prediction-time {
-    font-size: 1.2rem;
+    font-size: 1.35rem;
     font-weight: 800;
     color: #ef4444;
     margin-top: 2px;
@@ -746,7 +835,7 @@ body {
 }
 
 .factors-title {
-    font-size: 0.75rem;
+    font-size: 1.05rem;
     color: var(--text-muted);
     margin-bottom: var(--spacing-xs);
     font-weight: 600;
@@ -761,12 +850,12 @@ body {
 }
 
 .factor-tag {
-    padding: 3px 10px;
+    padding: 5px 12px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-sm);
-    font-size: 0.7rem;
-    color: #888888;
+    font-size: 1rem;
+    color: #aaaaaa;
     font-weight: 500;
     transition: all var(--transition-fast);
 }
@@ -781,9 +870,9 @@ body {
 .sidebar {
     position: fixed;
     right: 0;
-    top: 60px;
-    width: 340px;
-    height: calc(100vh - 60px);
+    top: 70px;
+    width: 360px;
+    height: calc(100vh - 70px);
     background: #161616;
     border-left: 1px solid rgba(255, 255, 255, 0.06);
     overflow-y: auto;
@@ -796,7 +885,7 @@ body {
 }
 
 .sidebar-title {
-    font-size: 0.75rem;
+    font-size: 1.1rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -836,7 +925,7 @@ body {
 }
 
 .weather-label {
-    font-size: 0.62rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--text-muted);
     margin-bottom: 6px;
@@ -845,7 +934,7 @@ body {
 }
 
 .weather-value {
-    font-size: 1rem;
+    font-size: 1.2rem;
     font-weight: 700;
     color: var(--text-primary);
 }
@@ -871,7 +960,7 @@ body {
 }
 
 .airport-name {
-    font-size: 0.85rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 10px;
@@ -879,14 +968,14 @@ body {
 }
 
 .airport-status {
-    font-size: 0.75rem;
+    font-size: 0.95rem;
 }
 
 .status-indicator {
-    padding: 5px 12px;
+    padding: 6px 14px;
     border-radius: var(--radius-sm);
     font-weight: 700;
-    font-size: 0.68rem;
+    font-size: 0.95rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     display: inline-flex;
@@ -947,7 +1036,7 @@ body {
 }
 
 .news-category {
-    font-size: 0.62rem;
+    font-size: 0.95rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--accent-color);
@@ -955,8 +1044,8 @@ body {
 }
 
 .news-sentiment {
-    font-size: 0.65rem;
-    padding: 3px 10px;
+    font-size: 0.95rem;
+    padding: 4px 12px;
     border-radius: var(--radius-sm);
     font-weight: 700;
     text-transform: uppercase;
@@ -982,9 +1071,9 @@ body {
 }
 
 .news-title {
-    font-size: 0.88rem;
+    font-size: 1.15rem;
     color: var(--text-primary);
-    line-height: 1.5;
+    line-height: 1.6;
     margin-bottom: 12px;
     font-weight: 600;
 }
@@ -993,7 +1082,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.75rem;
+    font-size: 1rem;
     color: var(--text-muted);
 }
 
@@ -1065,12 +1154,12 @@ body {
     position: absolute;
     top: var(--spacing-md);
     right: var(--spacing-md);
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 50%;
-    color: #888;
+    color: #aaaaaa;
     cursor: pointer;
     transition: all var(--transition-normal);
     display: flex;
@@ -1091,13 +1180,19 @@ body {
 
 /* ==================== Responsive Design ==================== */
 @media (max-width: 1200px) {
-    .dashboard {
+    .main-content-layout {
         margin-right: 0;
     }
 
     .sidebar {
         display: none;
     }
+}
+
+/* ==================== Accessibility: Sidebar top offset fix ==================== */
+.sidebar {
+    top: 70px;
+    height: calc(100vh - 70px);
 }
 
 @media (max-width: 768px) {
@@ -1113,8 +1208,12 @@ body {
         grid-template-columns: 1fr;
     }
 
-    .filter-controls {
+    .search-section {
         flex-direction: column;
+    }
+
+    .filter-controls {
+        width: 100%;
     }
 
     .nav-links {
@@ -1153,8 +1252,8 @@ body {
 
 /* ==================== Scrollbar ==================== */
 ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -1173,9 +1272,149 @@ body {
 /* ==================== Update text ==================== */
 .update-text {
     font-family: 'Inter', sans-serif !important;
-    font-size: 0.8rem !important;
+    font-size: 0.9rem !important;
     color: var(--text-muted) !important;
     font-weight: 500 !important;
+}
+
+/* ==================== Airport Congestion Heatmap ==================== */
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    padding: 12px 16px;
+    background: #1a1a1a;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.heatmap-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: #161616;
+    box-shadow: var(--shadow-lg);
+}
+
+.heatmap-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+}
+
+.heatmap-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.heatmap-airport-header {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: #1a1a1a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    min-width: 110px;
+}
+
+.heatmap-hour-header {
+    padding: 10px 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #777;
+    text-align: center;
+    background: #1a1a1a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    min-width: 46px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.heatmap-hour-header.heatmap-current-hour {
+    color: #F5C400;
+    background: rgba(245, 196, 0, 0.08);
+    box-shadow: inset 0 -2px 0 #F5C400;
+}
+
+.heatmap-row {
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.heatmap-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.heatmap-row-selected {
+    background: rgba(245, 196, 0, 0.05) !important;
+}
+
+.heatmap-row-selected .heatmap-airport-cell {
+    border-left: 3px solid #F5C400;
+}
+
+.heatmap-airport-cell {
+    padding: 10px 14px;
+    background: #1a1a1a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 110px;
+    border-left: 3px solid transparent;
+    transition: border-color var(--transition-fast);
+}
+
+.heatmap-cell {
+    padding: 0;
+    width: 46px;
+    height: 42px;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+}
+
+.heatmap-cell:hover {
+    transform: scale(1.25);
+    z-index: 5;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.heatmap-cell-value {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.heatmap-current-hour-cell {
+    box-shadow: inset 0 0 0 2px rgba(245, 196, 0, 0.5);
+}
+
+.heatmap-tooltip {
+    position: fixed;
+    transform: translate(-50%, -100%);
+    background: #1e1e1e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    z-index: 10000;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    min-width: 180px;
+    animation: fadeIn 0.15s ease;
 }
 
 /* ==================== Selection ==================== */
@@ -1201,4 +1440,61 @@ input:focus {
     outline: none;
     border-color: rgba(245, 196, 0, 0.6) !important;
     box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.1);
+}
+
+/* ==========================================================================
+   Leaflet Map Styling & Overrides
+   ========================================================================== */
+
+.flight-map-section {
+    padding: 2rem 0;
+    margin-bottom: -1rem;
+    position: relative;
+    z-index: 10;
+}
+
+/* Dark theme overrides for Leaflet Tooltips */
+.leaflet-tooltip {
+    background-color: rgba(17, 17, 17, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: var(--text-primary) !important;
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+    backdrop-filter: blur(12px) !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.leaflet-tooltip-top:before { border-top-color: rgba(17, 17, 17, 0.95) !important; }
+.leaflet-tooltip-bottom:before { border-bottom-color: rgba(17, 17, 17, 0.95) !important; }
+.leaflet-tooltip-left:before { border-left-color: rgba(17, 17, 17, 0.95) !important; }
+.leaflet-tooltip-right:before { border-right-color: rgba(17, 17, 17, 0.95) !important; }
+
+/* Map Live Indicator */
+@keyframes mapLivePulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* Red ring pulse for delayed airports */
+.pulse-ring {
+    animation: delayedPulse 2s infinite;
+    transform-origin: center;
+}
+
+@keyframes delayedPulse {
+    0% { transform: scale(0.8); opacity: 0.8; }
+    100% { transform: scale(1.6); opacity: 0; }
+}
+
+.animated-flight-path {
+    stroke-dasharray: 12, 18;
+    animation: dash 35s linear infinite;
+}
+
+@keyframes dash {
+    to {
+        stroke-dashoffset: -1000;
+    }
 }

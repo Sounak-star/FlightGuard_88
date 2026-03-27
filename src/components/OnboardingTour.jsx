@@ -179,24 +179,24 @@ export default function OnboardingTour() {
                 }} />
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#F5C400', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: '#F5C400', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         Step {currentStep + 1} of {TOUR_STEPS.length}
                     </div>
                     <button onClick={handleSkip} style={{
                         background: 'transparent', border: 'none', color: '#a0a0a0',
-                        cursor: 'pointer', fontSize: 16, padding: 0, lineHeight: 1
+                        cursor: 'pointer', fontSize: 19, padding: 0, lineHeight: 1
                     }}>✕</button>
                 </div>
 
-                <h3 style={{ margin: '0 0 8px 0', fontSize: 18, fontWeight: 800, color: '#f0f0f0' }}>{stepInfo.title}</h3>
-                <p style={{ margin: '0 0 20px 0', fontSize: 14, color: '#a0a0a0', lineHeight: 1.5 }}>
+                <h3 style={{ margin: '0 0 8px 0', fontSize: 21, fontWeight: 800, color: '#f0f0f0' }}>{stepInfo.title}</h3>
+                <p style={{ margin: '0 0 20px 0', fontSize: 17, color: '#a0a0a0', lineHeight: 1.5 }}>
                     {stepInfo.content}
                 </p>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <button
                         onClick={handleSkip}
-                        style={{ background: 'transparent', border: 'none', color: '#a0a0a0', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}
+                        style={{ background: 'transparent', border: 'none', color: '#a0a0a0', cursor: 'pointer', fontSize: 17, fontWeight: 600 }}
                         onMouseEnter={e => e.currentTarget.style.color = '#f0f0f0'}
                         onMouseLeave={e => e.currentTarget.style.color = '#a0a0a0'}
                     >
@@ -207,7 +207,7 @@ export default function OnboardingTour() {
                         onClick={handleNext}
                         style={{
                             background: '#F5C400', color: '#111111', border: 'none',
-                            borderRadius: 6, padding: '8px 16px', fontSize: 14,
+                            borderRadius: 6, padding: '8px 16px', fontSize: 17,
                             fontWeight: 700, cursor: 'pointer',
                             boxShadow: '0 0 10px rgba(245,196,0,0.3)'
                         }}

@@ -4,21 +4,21 @@ export const AIRLINES = [
 ];
 
 export const AIRPORTS = [
-    { code: 'DEL', name: 'Indira Gandhi International', city: 'Delhi' },
-    { code: 'BOM', name: 'Chhatrapati Shivaji Maharaj International', city: 'Mumbai' },
-    { code: 'BLR', name: 'Kempegowda International', city: 'Bangalore' },
-    { code: 'MAA', name: 'Chennai International', city: 'Chennai' },
-    { code: 'CCU', name: 'Netaji Subhas Chandra Bose International', city: 'Kolkata' },
-    { code: 'HYD', name: 'Rajiv Gandhi International', city: 'Hyderabad' },
-    { code: 'COK', name: 'Cochin International', city: 'Kochi' },
-    { code: 'AMD', name: 'Sardar Vallabhbhai Patel International', city: 'Ahmedabad' },
-    { code: 'PNQ', name: 'Pune Airport', city: 'Pune' },
-    { code: 'GOI', name: 'Goa International', city: 'Goa' },
-    { code: 'JAI', name: 'Jaipur International', city: 'Jaipur' },
-    { code: 'GAU', name: 'Lokpriya Gopinath Bordoloi International', city: 'Guwahati' },
-    { code: 'IXC', name: 'Chandigarh International', city: 'Chandigarh' },
-    { code: 'TRV', name: 'Trivandrum International', city: 'Trivandrum' },
-    { code: 'VNS', name: 'Lal Bahadur Shastri International', city: 'Varanasi' }
+    { code: 'DEL', name: 'Indira Gandhi International', city: 'Delhi', lat: 28.5562, lng: 77.1000 },
+    { code: 'BOM', name: 'Chhatrapati Shivaji Maharaj International', city: 'Mumbai', lat: 19.0896, lng: 72.8656 },
+    { code: 'BLR', name: 'Kempegowda International', city: 'Bangalore', lat: 13.1986, lng: 77.7066 },
+    { code: 'MAA', name: 'Chennai International', city: 'Chennai', lat: 12.9941, lng: 80.1709 },
+    { code: 'CCU', name: 'Netaji Subhas Chandra Bose International', city: 'Kolkata', lat: 22.6520, lng: 88.4463 },
+    { code: 'HYD', name: 'Rajiv Gandhi International', city: 'Hyderabad', lat: 17.2403, lng: 78.4294 },
+    { code: 'COK', name: 'Cochin International', city: 'Kochi', lat: 10.1520, lng: 76.4019 },
+    { code: 'AMD', name: 'Sardar Vallabhbhai Patel International', city: 'Ahmedabad', lat: 23.0225, lng: 72.5714 },
+    { code: 'PNQ', name: 'Pune Airport', city: 'Pune', lat: 18.5822, lng: 73.9197 },
+    { code: 'GOI', name: 'Goa International', city: 'Goa', lat: 15.3808, lng: 73.8314 },
+    { code: 'JAI', name: 'Jaipur International', city: 'Jaipur', lat: 26.8242, lng: 75.8122 },
+    { code: 'GAU', name: 'Lokpriya Gopinath Bordoloi International', city: 'Guwahati', lat: 26.1061, lng: 91.5859 },
+    { code: 'IXC', name: 'Chandigarh International', city: 'Chandigarh', lat: 30.6735, lng: 76.7885 },
+    { code: 'TRV', name: 'Trivandrum International', city: 'Trivandrum', lat: 8.4821, lng: 76.9199 },
+    { code: 'VNS', name: 'Lal Bahadur Shastri International', city: 'Varanasi', lat: 25.4524, lng: 82.8593 }
 ];
 
 export const WEATHER_CONDITIONS = [

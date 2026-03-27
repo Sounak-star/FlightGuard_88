@@ -1,6 +1,7 @@
 import React from 'react';
 import { randomChoices } from '../utils/flightUtils.js';
 import { AIRPORTS, NEWS_TOPICS } from '../data/constants.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 function generateNewsTimestamp() {
     const hoursAgo = Math.floor(Math.random() * 24) + 1;
@@ -8,6 +9,7 @@ function generateNewsTimestamp() {
 }
 
 function Sidebar({ weather, airportStatuses, news }) {
+    const { t } = useLanguage();
     return (
         <aside className="sidebar" id="sidebar">
             <div className="sidebar-content">
@@ -20,11 +22,11 @@ function Sidebar({ weather, airportStatuses, news }) {
                                 fill="currentColor"
                             />
                         </svg>
-                        Weather {'('}Delhi{')'}
+                        {t('weather')} ({weather.city || 'Delhi'})
                     </div>
                     {weather.isLive && (
                         <span style={{
-                            fontSize: '0.55rem',
+                            fontSize: '0.95rem',
                             fontWeight: 700,
                             color: '#22c55e',
                             background: 'rgba(34,197,94,0.1)',
@@ -34,25 +36,25 @@ function Sidebar({ weather, airportStatuses, news }) {
                             textTransform: 'uppercase',
                             letterSpacing: '0.06em',
                         }}>
-                            LIVE
+                            {t('live')}
                         </span>
                     )}
                 </h3>
                 <div className="weather-grid" id="weatherInfo">
                     <div className="weather-item">
-                        <span className="weather-label">Condition</span>
+                        <span className="weather-label">{t('condition')}</span>
                         <span className="weather-value">{weather.condition}</span>
                     </div>
                     <div className="weather-item">
-                        <span className="weather-label">Temperature</span>
+                        <span className="weather-label">{t('temperature')}</span>
                         <span className="weather-value">{weather.temperature}°C</span>
                     </div>
                     <div className="weather-item">
-                        <span className="weather-label">Visibility</span>
+                        <span className="weather-label">{t('visibility')}</span>
                         <span className="weather-value">{weather.visibility} mi</span>
                     </div>
                     <div className="weather-item">
-                        <span className="weather-label">Wind Speed</span>
+                        <span className="weather-label">{t('windSpeed')}</span>
                         <span className="weather-value">{weather.windSpeed} mph</span>
                     </div>
                 </div>
@@ -65,7 +67,7 @@ function Sidebar({ weather, airportStatuses, news }) {
                             fill="currentColor"
                         />
                     </svg>
-                    Airport Status
+                    {t('airportStatus')}
                 </h3>
                 <div className="airport-info" id="airportInfo">
                     {airportStatuses.map((item) => (
@@ -73,7 +75,7 @@ function Sidebar({ weather, airportStatuses, news }) {
                             <div className="airport-name">{item.airport.code} - {item.airport.name}</div>
                             <div className="airport-status">
                                 <span className={`status-indicator ${item.isDelayed ? 'delayed' : 'normal'}`}>
-                                    {item.isDelayed ? 'Delays Expected' : 'Normal Operations'}
+                                    {item.isDelayed ? t('delaysExpected') : t('normalOperations')}
                                 </span>
                             </div>
                         </div>
@@ -88,11 +90,11 @@ function Sidebar({ weather, airportStatuses, news }) {
                             fill="currentColor"
                         />
                     </svg>
-                    Flight News
+                    {t('flightNews')}
                     {news.length > 0 && news[0].source && (
                         <span style={{
                             marginLeft: 'auto',
-                            fontSize: '0.55rem',
+                            fontSize: '0.95rem',
                             fontWeight: 700,
                             color: '#22c55e',
                             background: 'rgba(34,197,94,0.1)',
@@ -102,7 +104,7 @@ function Sidebar({ weather, airportStatuses, news }) {
                             textTransform: 'uppercase',
                             letterSpacing: '0.06em',
                         }}>
-                            LIVE
+                            {t('live')}
                         </span>
                     )}
                 </h3>

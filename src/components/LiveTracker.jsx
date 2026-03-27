@@ -18,6 +18,19 @@ const D = {
     orange: '#f59e0b',
 };
 
+// Airport code → city name lookup
+const CITY_NAMES = {
+    DEL: 'Delhi', BOM: 'Mumbai', BLR: 'Bangalore', MAA: 'Chennai',
+    CCU: 'Kolkata', HYD: 'Hyderabad', COK: 'Kochi', AMD: 'Ahmedabad',
+    PNQ: 'Pune', GOI: 'Goa', JAI: 'Jaipur', GAU: 'Guwahati',
+    IXC: 'Chandigarh', TRV: 'Trivandrum', VNS: 'Varanasi',
+    LEH: 'Leh', IXB: 'Bagdogra', ATQ: 'Amritsar', NAG: 'Nagpur',
+    BHO: 'Bhopal', IDR: 'Indore', BBI: 'Bhubaneswar', PAT: 'Patna',
+    LKO: 'Lucknow', IXR: 'Ranchi', SXR: 'Srinagar', UDR: 'Udaipur',
+    JDH: 'Jodhpur', JSA: 'Jaisalmer', RPR: 'Raipur', VTZ: 'Vizag',
+    IXM: 'Madurai', IXE: 'Mangalore', CNN: 'Kannur',
+};
+
 function LiveTracker({ news = [] }) {
     const [flights, setFlights] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -86,12 +99,12 @@ function LiveTracker({ news = [] }) {
         borderRadius: '6px',
         color: D.textPri,
         fontFamily: 'Inter, sans-serif',
-        fontSize: '0.875rem',
+        fontSize: '1.07rem',
     };
 
     const labelStyle = {
         display: 'block',
-        fontSize: '0.75rem',
+        fontSize: '0.95rem',
         fontWeight: 700,
         color: D.textSec,
         marginBottom: '0.5rem',
@@ -150,13 +163,13 @@ function LiveTracker({ news = [] }) {
                                     borderRadius: '6px',
                                     fontWeight: 700,
                                     cursor: loading ? 'not-allowed' : 'pointer',
-                                    fontSize: '0.875rem',
+                                    fontSize: '1.07rem',
                                     transition: 'all 0.2s',
                                     boxShadow: loading ? 'none' : '0 0 16px rgba(245,196,0,0.25)',
                                 }}>
                                     {loading ? '🔄 Searching...' : '✈ Track Flights'}
                                 </button>
-                                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', color: D.textSec, fontWeight: 500, fontSize: '0.875rem' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', color: D.textSec, fontWeight: 500, fontSize: '1.07rem' }}>
                                     <input type="checkbox" checked={autoRefresh}
                                         onChange={e => setAutoRefresh(e.target.checked)}
                                         style={{ accentColor: D.accent }} />
@@ -171,8 +184,8 @@ function LiveTracker({ news = [] }) {
                                     { val: delayedCount, label: 'Delayed', color: D.orange },
                                 ].map(({ val, label, color }) => (
                                     <div key={label} style={{ textAlign: 'center' }}>
-                                        <div style={{ fontSize: '1.4rem', fontWeight: 800, color, lineHeight: 1 }}>{val}</div>
-                                        <div style={{ fontSize: '0.68rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '2px' }}>{label}</div>
+                                        <div style={{ fontSize: '1.6rem', fontWeight: 800, color, lineHeight: 1 }}>{val}</div>
+                                        <div style={{ fontSize: '0.88rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '2px' }}>{label}</div>
                                     </div>
                                 ))}
                             </div>
@@ -187,7 +200,7 @@ function LiveTracker({ news = [] }) {
                             color: '#f87171',
                             padding: '1rem 1.25rem',
                             borderRadius: '8px',
-                            fontSize: '0.875rem',
+                            fontSize: '1.07rem',
                         }}>
                             <strong>Notice:</strong> {error}
                         </div>
@@ -195,15 +208,15 @@ function LiveTracker({ news = [] }) {
 
                     {/* Live Board Header */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <h3 style={{ fontSize: '1.25rem', color: D.textPri, fontWeight: 800, margin: 0 }}>Live Board</h3>
+                        <h3 style={{ fontSize: '1.45rem', color: D.textPri, fontWeight: 800, margin: 0 }}>Live Board</h3>
                         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                            <span style={{ fontSize: '0.8rem', color: D.textMut }}>
+                            <span style={{ fontSize: '1rem', color: D.textMut }}>
                                 Last updated: {lastUpdated.toLocaleTimeString()}
                             </span>
                             <span style={{
                                 padding: '4px 12px',
                                 borderRadius: '20px',
-                                fontSize: '0.68rem',
+                                fontSize: '0.88rem',
                                 fontWeight: 700,
                                 background: isMocking ? 'rgba(245,158,11,0.12)' : 'rgba(34,197,94,0.12)',
                                 color: isMocking ? D.orange : D.green,
@@ -229,7 +242,7 @@ function LiveTracker({ news = [] }) {
                                 textAlign: 'center', padding: '4rem',
                                 background: D.card, borderRadius: '10px',
                                 color: D.accent, border: `1px solid ${D.border}`,
-                                fontSize: '1rem', fontWeight: 600,
+                                fontSize: '1.2rem', fontWeight: 600,
                             }}>
                                 <div style={{ animation: 'livePulse 1s infinite alternate' }}>Fetching live data...</div>
                             </div>
@@ -256,10 +269,10 @@ function LiveTracker({ news = [] }) {
                                     >
                                         {/* Airline & Flight */}
                                         <div style={{ flex: '1', minWidth: '140px' }}>
-                                            <div style={{ fontSize: '1.2rem', fontWeight: 800, color: D.textPri, letterSpacing: '-0.02em' }}>{flight.flightNumber}</div>
-                                            <div style={{ color: D.textSec, fontSize: '0.8rem', marginBottom: '0.5rem' }}>{flight.airline}</div>
+                                            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: D.textPri, letterSpacing: '-0.02em' }}>{flight.flightNumber}</div>
+                                            <div style={{ color: D.textSec, fontSize: '1rem', marginBottom: '0.5rem' }}>{flight.airline}</div>
                                             <span style={{
-                                                padding: '3px 8px', borderRadius: '5px', fontSize: '0.65rem',
+                                                padding: '3px 8px', borderRadius: '5px', fontSize: '0.85rem',
                                                 fontWeight: 700, background: sStyle.bg, color: sStyle.color, border: `1px solid ${sStyle.border}`,
                                             }}>
                                                 {sStyle.label}
@@ -273,8 +286,9 @@ function LiveTracker({ news = [] }) {
                                             border: `1px solid ${D.border}`,
                                         }}>
                                             <div style={{ textAlign: 'center' }}>
-                                                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: D.textPri, letterSpacing: '-0.03em' }}>{flight.origin.code}</div>
-                                                <div style={{ fontSize: '0.7rem', color: D.textSec, marginTop: '0.25rem', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: D.textPri, letterSpacing: '-0.03em' }}>{flight.origin.code}</div>
+                                                <div style={{ fontSize: '0.78rem', color: D.accent, fontWeight: 600, letterSpacing: '0.04em', marginTop: '2px' }}>{CITY_NAMES[flight.origin.code] || ''}</div>
+                                                <div style={{ fontSize: '0.9rem', color: D.textSec, marginTop: '0.25rem', display: 'flex', flexDirection: 'column', gap: '2px' }}>
                                                     <div>Sch: {flight.scheduledDateDisplay} <span style={{ fontWeight: 600, color: D.textPri }}>{flight.scheduledTimeDisplay}</span></div>
                                                     {flight.actualTimeDisplay && (
                                                         <div style={{ color: flight.actualDelay > 15 ? D.red : D.textSec }}>
@@ -286,10 +300,11 @@ function LiveTracker({ news = [] }) {
                                             {/* Arrow */}
                                             <div style={{ color: D.textMut, flex: 1, textAlign: 'center', position: 'relative' }}>
                                                 <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', width: '100%', position: 'absolute', top: '50%', zIndex: 1 }}></div>
-                                                <span style={{ position: 'relative', zIndex: 2, background: D.inner, padding: '0 10px', fontSize: '1.1rem', color: D.accent }}>✈</span>
+                                                <span style={{ position: 'relative', zIndex: 2, background: D.inner, padding: '0 10px', fontSize: '1.3rem', color: D.accent }}>✈</span>
                                             </div>
                                             <div style={{ textAlign: 'center' }}>
-                                                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: D.textPri, letterSpacing: '-0.03em' }}>{flight.destination.code}</div>
+                                                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: D.textPri, letterSpacing: '-0.03em' }}>{flight.destination.code}</div>
+                                                <div style={{ fontSize: '0.78rem', color: D.accent, fontWeight: 600, letterSpacing: '0.04em', marginTop: '2px' }}>{CITY_NAMES[flight.destination.code] || ''}</div>
                                             </div>
                                         </div>
 
@@ -301,8 +316,8 @@ function LiveTracker({ news = [] }) {
                                                 borderLeft: `3px solid ${flight.actualDelay > 15 ? D.red : D.green}`,
                                                 border: `1px solid ${D.border}`,
                                             }}>
-                                                <div style={{ fontSize: '0.65rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.25rem' }}>Actual Delay</div>
-                                                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: flight.actualDelay > 15 ? D.red : D.green }}>
+                                                <div style={{ fontSize: '0.85rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.25rem' }}>Actual Delay</div>
+                                                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: flight.actualDelay > 15 ? D.red : D.green }}>
                                                     {flight.actualDelay} min
                                                 </div>
                                             </div>
@@ -312,11 +327,11 @@ function LiveTracker({ news = [] }) {
                                                 borderLeft: `3px solid ${isAccurate ? D.blue : D.orange}`,
                                                 border: `1px solid ${D.border}`,
                                             }}>
-                                                <div style={{ fontSize: '0.65rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.25rem' }}>Predicted</div>
-                                                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: isAccurate ? D.blue : D.orange }}>
+                                                <div style={{ fontSize: '0.85rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.25rem' }}>Predicted</div>
+                                                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: isAccurate ? D.blue : D.orange }}>
                                                     {flight.predictedDelay} min
                                                 </div>
-                                                <div style={{ fontSize: '0.6rem', color: isAccurate ? D.blue : D.orange, marginTop: '0.2rem' }}>
+                                                <div style={{ fontSize: '0.8rem', color: isAccurate ? D.blue : D.orange, marginTop: '0.2rem' }}>
                                                     {isAccurate ? '✓ Model Accurate' : '⚠ Model Diverged'}
                                                 </div>
                                             </div>
@@ -324,9 +339,9 @@ function LiveTracker({ news = [] }) {
 
                                         {/* Gate info */}
                                         <div style={{ flex: '0 0 90px', minWidth: '80px' }}>
-                                            <div style={{ fontSize: '0.65rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>Gate</div>
-                                            <div style={{ fontSize: '1.2rem', fontWeight: 800, color: D.textPri }}>{flight.origin.gate || 'TBD'}</div>
-                                            <div style={{ fontSize: '0.72rem', color: D.textSec }}>Term {flight.origin.terminal || '–'}</div>
+                                            <div style={{ fontSize: '0.85rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>Gate</div>
+                                            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: D.textPri }}>{flight.origin.gate || 'TBD'}</div>
+                                            <div style={{ fontSize: '0.92rem', color: D.textSec }}>Term {flight.origin.terminal || '–'}</div>
                                         </div>
                                     </div>
                                 );
@@ -344,7 +359,7 @@ function LiveTracker({ news = [] }) {
                         border: `1px solid ${D.border}`,
                     }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                            <h3 style={{ fontSize: '1rem', color: D.textPri, display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0, fontWeight: 700 }}>
+                            <h3 style={{ fontSize: '1.2rem', color: D.textPri, display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0, fontWeight: 700 }}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ color: D.accent }}>
                                     <path d="M19 5V7H15V5H19M9 5V11H5V5H9M19 13V19H15V13H19M9 17V19H5V17H9M21 3H13V9H21V3ZM11 3H3V13H11V3ZM21 11H13V21H21V11ZM11 15H3V21H11V15Z" fill="currentColor" />
                                 </svg>
@@ -352,7 +367,7 @@ function LiveTracker({ news = [] }) {
                             </h3>
                             {news.length > 0 && news[0].source && (
                                 <span style={{
-                                    fontSize: '0.6rem', fontWeight: 700, color: D.green,
+                                    fontSize: '0.8rem', fontWeight: 700, color: D.green,
                                     background: 'rgba(34,197,94,0.1)', padding: '3px 8px',
                                     borderRadius: '12px', border: '1px solid rgba(34,197,94,0.2)',
                                     textTransform: 'uppercase', letterSpacing: '0.05em',
@@ -363,7 +378,7 @@ function LiveTracker({ news = [] }) {
                         </div>
                         <div style={{ maxHeight: 'calc(100vh - 200px)', overflowY: 'auto', paddingRight: '4px' }}>
                             {news.length === 0 ? (
-                                <div style={{ color: D.textSec, fontSize: '0.875rem' }}>Fetching news...</div>
+                                <div style={{ color: D.textSec, fontSize: '1.07rem' }}>Fetching news...</div>
                             ) : (
                                 news.map((item, i) => {
                                     const sentimentClass = item.sentiment === 'positive' ? 'positive' : item.sentiment === 'negative' ? 'negative' : 'neutral';
