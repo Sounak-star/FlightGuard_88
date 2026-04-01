@@ -1,0 +1,14 @@
+--- Starting Graph Neural Network Training Pipeline ---
+Building PyTorch Graph from CSV...
+Graph Built: 110 Airports, 118888 Flights.
+Splitting Edges into Training and Testing Sets...
+Training on 95110 Flights...
+Testing on 23778 Flights...
+Epoch 01 | Loss: 0.7807 | Accuracy: 0.8752 | Precision: 0.0000
+Epoch 02 | Loss: 0.5370 | Accuracy: 0.8752 | Precision: 0.0000
+Epoch 04 | Loss: 0.3718 | Accuracy: 0.8752 | Precision: 0.0000
+Epoch 06 | Loss: 0.4125 | Accuracy: 0.8752 | Precision: 0.0000
+Epoch 08 | Loss: 0.3736 | Accuracy: 0.8752 | Precision: 0.0000
+Epoch 10 | Loss: 0.3876 | Accuracy: 0.8752 | Precision: 0.0000
+
+Training Complete! Model saved successfully to 'data/models/gnn_delay_model.pth'.

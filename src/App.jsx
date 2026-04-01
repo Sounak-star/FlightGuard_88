@@ -18,6 +18,7 @@ import ProfilePage from './components/ProfilePage.jsx';
 import AirportHeatmap from './components/AirportHeatmap.jsx';
 import OnboardingTour from './components/OnboardingTour.jsx';
 import IndiaFlightMap from './components/IndiaFlightMap.jsx';
+import LandingHero from './components/LandingHero.jsx';
 import { fetchAviationNews } from './utils/newsApi.js';
 import { fetchWeather } from './utils/weatherApi.js';
 import { addToHistory } from './utils/authService.js';
@@ -44,7 +45,7 @@ const WEATHER_CITIES = ['Delhi', 'Goa', 'Kolkata', 'Mumbai', 'Bengaluru', 'Chenn
 function AppInner() {
     const { user } = useAuth();
     const { t } = useLanguage();
-    const [currentPage, setCurrentPage] = useState('dashboard');
+    const [currentPage, setCurrentPage] = useState('landing');
 
     const [flights, setFlights] = useState(() => generateInitialFlights(12));
     const [weather, setWeather] = useState(() => generateWeatherData());
@@ -55,6 +56,55 @@ function AppInner() {
     const [cityIndex, setCityIndex] = useState(0);
     const [liveAlerts, setLiveAlerts] = useState([]);
     const [alarmingNews, setAlarmingNews] = useState([]);
+
+    // Fetch initial GNN scores for the mock flights to make the grid real
+    useEffect(() => {
+        const fetchGNNForFlights = async () => {
+            const updated = await Promise.all(flights.map(async (flight) => {
+                try {
+                    const timeStr = flight.departureTime.toISOString();
+                    const res = await fetch('http://localhost:8000/predict', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            airline: flight.airline,
+                            origin: flight.origin.code || flight.origin.city,
+                            destination: flight.destination.code || flight.destination.city,
+                            departureTime: timeStr
+                        })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.riskScore !== undefined) {
+                            const score = data.riskScore;
+                            let level = 'low';
+                            if (score < 25) level = 'low';
+                            else if (score < 50) level = 'medium';
+                            else if (score < 75) level = 'high';
+                            else level = 'critical';
+
+                            return {
+                                ...flight,
+                                riskScore: score,
+                                riskLevel: level,
+                                predictedDelay: Math.round(score * 0.9), // AI heuristic approximation
+                                status: level === 'critical' ? 'Delayed' : level === 'high' ? 'Warning' : 'On Time'
+                            };
+                        }
+                    }
+                } catch (e) {
+                    console.warn("GNN offline, using mock base scores for grid.");
+                }
+                return flight;
+            }));
+            
+            // Sort so high risk is at the top
+            updated.sort((a, b) => b.riskScore - a.riskScore);
+            setFlights(updated);
+        };
+        fetchGNNForFlights();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // Fetch real aviation news on mount
     useEffect(() => {
@@ -190,6 +240,11 @@ function AppInner() {
     // Show auth page if user requested it or is not logged in
     if (!user && currentPage === 'auth') {
         return <AuthPage />;
+    }
+
+    // Show the 3D landing hero first
+    if (currentPage === 'landing') {
+        return <LandingHero onEnter={setCurrentPage} />;
     }
 
     return (

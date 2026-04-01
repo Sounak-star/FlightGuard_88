@@ -2,3 +2,21 @@ node_modules
 dist
 *.zip
 .vscode
+
+# Python Virtual Environment
+.venv/
+__pycache__/
+
+# Unused Alternative Models
+train_rf.py
+train_xgboost.py
+rf_output.txt
+xgboost_output.txt
+xgboost_output_ascii.txt
+data/models/rf_delay_model.joblib
+data/models/xgboost_delay_model.json
+
+# Legacy US Datasets
+Air-Clean.csv
+Airline_Delay_Cause.csv
+Flight_Schedule_without_missing.csv

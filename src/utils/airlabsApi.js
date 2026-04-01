@@ -158,7 +158,61 @@ export async function fetchLiveFlights(params = {}, retryCount = 0) {
         const topResults = data.response.slice(0, Math.min(params.limit || 30, data.response.length));
         const normalized = topResults.map(normalizeFlight).filter(Boolean);
 
-        return { data: normalized, usingMock: false };
+        // Airline code → name lookup
+        const AIRLINE_MAP = {
+            '6E': 'IndiGo',
+            'AI': 'Air India',
+            'UK': 'Vistara',
+            'SG': 'SpiceJet',
+            'QP': 'Akasa Air',
+            'I5': 'AIX Connect',
+            'IX': 'Air India Express'
+        };
+
+        const CITY_NAMES = {
+            DEL: 'Delhi', BOM: 'Mumbai', BLR: 'Bangalore', MAA: 'Chennai',
+            CCU: 'Kolkata', HYD: 'Hyderabad', COK: 'Kochi', AMD: 'Ahmedabad',
+            PNQ: 'Pune', GOI: 'Goa', JAI: 'Jaipur', GAU: 'Guwahati',
+            IXC: 'Chandigarh', TRV: 'Trivandrum', VNS: 'Varanasi',
+            LEH: 'Leh', IXB: 'Bagdogra', ATQ: 'Amritsar', NAG: 'Nagpur',
+            BHO: 'Bhopal', IDR: 'Indore', BBI: 'Bhubaneswar', PAT: 'Patna',
+            LKO: 'Lucknow', IXR: 'Ranchi', SXR: 'Srinagar', UDR: 'Udaipur',
+            JDH: 'Jodhpur', JSA: 'Jaisalmer', RPR: 'Raipur', VTZ: 'Vizag',
+            IXM: 'Madurai', IXE: 'Mangalore', CNN: 'Kannur'
+        };
+
+        // Intercept with actual PyTorch GNN Server
+        const aiNormalized = await Promise.all(normalized.map(async (flight) => {
+            try {
+                const now = new Date();
+                const res = await fetch('http://localhost:8000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        airline: AIRLINE_MAP[flight.airline.toUpperCase()] || flight.airline,
+                        origin: CITY_NAMES[flight.origin.code.toUpperCase()] || flight.origin.code,
+                        destination: CITY_NAMES[flight.destination.code.toUpperCase()] || flight.destination.code,
+                        departureTime: now.toISOString()
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.riskScore !== undefined) {
+                        flight.riskScore = data.riskScore;
+                        flight.predictedDelay = Math.round(data.riskScore * 0.9); 
+                        if (data.riskScore < 25) flight.riskLevel = 'low';
+                        else if (data.riskScore < 50) flight.riskLevel = 'medium';
+                        else if (data.riskScore < 75) flight.riskLevel = 'high';
+                        else flight.riskLevel = 'critical';
+                    }
+                }
+            } catch (e) {
+                // Ignore PyTorch backend error, continue using JS heuristic fallback
+            }
+            return flight;
+        }));
+
+        return { data: aiNormalized, usingMock: false };
 
     } catch (error) {
         if (error.message === "RATE_LIMIT" && retryCount < API_KEYS.length - 1) {

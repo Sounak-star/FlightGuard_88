@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { getActiveApiKey } from '../utils/weatherApi.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { AIRPORTS } from '../data/constants.js';
@@ -49,6 +50,9 @@ function computeArc(from, to, segments = 30) {
 export default function IndiaFlightMap({ flights = [] }) {
     const mapContainerRef = useRef(null);
     const mapInstanceRef = useRef(null);
+    const radarLayerRef = useRef(null);
+    const cloudsLayerRef = useRef(null);
+    const [showRadar, setShowRadar] = useState(false);
 
     // Process flights into route data with coordinates
     const routes = useMemo(() => {
@@ -139,6 +143,50 @@ export default function IndiaFlightMap({ flights = [] }) {
             mapInstanceRef.current = null;
         };
     }, []);
+
+    // Weather Radar Layer Effect
+    useEffect(() => {
+        const map = mapInstanceRef.current;
+        if (!map) return;
+
+        if (showRadar) {
+            const apiKey = getActiveApiKey();
+            if (apiKey) {
+                // Precipitation Layer (Increased Opacity)
+                radarLayerRef.current = L.tileLayer(`https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
+                    maxZoom: 19,
+                    opacity: 0.9,
+                }).addTo(map);
+
+                // Clouds Layer (Added for visibility)
+                cloudsLayerRef.current = L.tileLayer(`https://tile.openweathermap.org/map/clouds_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
+                    maxZoom: 19,
+                    opacity: 0.7,
+                    attribution: '&copy; <a href="https://openweathermap.org">OpenWeatherMap</a>'
+                }).addTo(map);
+            }
+        } else {
+            if (radarLayerRef.current) {
+                map.removeLayer(radarLayerRef.current);
+                radarLayerRef.current = null;
+            }
+            if (cloudsLayerRef.current) {
+                map.removeLayer(cloudsLayerRef.current);
+                cloudsLayerRef.current = null;
+            }
+        }
+
+        return () => {
+             if (radarLayerRef.current && mapInstanceRef.current) {
+                 mapInstanceRef.current.removeLayer(radarLayerRef.current);
+                 radarLayerRef.current = null;
+             }
+             if (cloudsLayerRef.current && mapInstanceRef.current) {
+                 mapInstanceRef.current.removeLayer(cloudsLayerRef.current);
+                 cloudsLayerRef.current = null;
+             }
+        };
+    }, [showRadar]);
 
     // Draw flight arcs and airport markers
     useEffect(() => {
@@ -253,8 +301,30 @@ export default function IndiaFlightMap({ flights = [] }) {
                                 textTransform: 'uppercase', letterSpacing: '0.06em',
                             }}>LIVE</span>
                         </div>
-                        <div style={{ color: '#64748b', fontSize: 13, fontWeight: 500 }}>
-                            {routes.length} active routes across India
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                            <button
+                                onClick={() => setShowRadar(!showRadar)}
+                                style={{
+                                    background: showRadar ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                                    border: `1px solid ${showRadar ? 'rgba(56, 189, 248, 0.3)' : 'rgba(255, 255, 255, 0.1)'}`,
+                                    color: showRadar ? '#38bdf8' : '#cbd5e1',
+                                    padding: '6px 14px',
+                                    borderRadius: 20,
+                                    fontSize: 13,
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    transition: 'all 0.2s ease',
+                                    fontFamily: "'Inter', sans-serif"
+                                }}
+                            >
+                                📡 <span style={{display: 'inline-block'}}>{showRadar ? 'Radar On' : 'Radar Off'}</span>
+                            </button>
+                            <div style={{ color: '#64748b', fontSize: 13, fontWeight: 500 }}>
+                                {routes.length} active routes across India
+                            </div>
                         </div>
                     </div>
 

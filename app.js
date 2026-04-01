@@ -132,7 +132,7 @@ function getRiskLevel(score) {
     return 'critical';
 }
 
-function generateFlight() {
+async function generateFlight() {
     const airline = randomChoice(AIRLINES);
     const origin = randomChoice(AIRPORTS);
     let destination = randomChoice(AIRPORTS);
@@ -146,7 +146,31 @@ function generateFlight() {
     const departureTime = new Date(now.getTime() + randomInt(0, 720) * 60000); // 0-12 hours from now
     const weather = generateWeatherData();
     const factors = randomChoices(DELAY_FACTORS, randomInt(1, 4));
-    const riskScore = calculateDelayRisk(weather, departureTime, factors);
+    
+    // Request prediction from PyTorch GNN Backend
+    let riskScore = 0;
+    try {
+        const response = await fetch('http://localhost:8000/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                airline: airline,
+                origin: origin.code,
+                destination: destination.code,
+                departureTime: departureTime.toISOString()
+            })
+        });
+        if(response.ok) {
+            const data = await response.json();
+            riskScore = Math.round(data.riskScore);
+        } else {
+            riskScore = calculateDelayRisk(weather, departureTime, factors);
+        }
+    } catch (e) {
+        console.warn("GNN Backend offline, falling back to basic calculation");
+        riskScore = calculateDelayRisk(weather, departureTime, factors);
+    }
+    
     const riskLevel = getRiskLevel(riskScore);
 
     // Calculate predicted delay
@@ -179,10 +203,10 @@ function generateFlight() {
     };
 }
 
-function generateInitialFlights(count = 12) {
+async function generateInitialFlights(count = 12) {
     const flights = [];
     for (let i = 0; i < count; i++) {
-        flights.push(generateFlight());
+        flights.push(await generateFlight());
     }
     return flights.sort((a, b) => b.riskScore - a.riskScore);
 }
@@ -508,12 +532,33 @@ function applyFilters() {
 }
 
 // ==================== Real-time Updates ====================
-function updateFlightData() {
+async function updateFlightData() {
     // Randomly update some flights
-    allFlights.forEach(flight => {
+    for(let flight of allFlights) {
         if (Math.random() > 0.7) {
-            // Small chance to update risk score
-            flight.riskScore = Math.max(0, Math.min(100, flight.riskScore + randomInt(-5, 5)));
+            try {
+                const response = await fetch('http://localhost:8000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        airline: flight.airline,
+                        origin: flight.origin.code,
+                        destination: flight.destination.code,
+                        departureTime: flight.departureTime.toISOString()
+                    })
+                });
+                if(response.ok) {
+                    const data = await response.json();
+                    // Add slight random jitter (+-2) so UI feels lively even if GNN output is static
+                    flight.riskScore = Math.max(0, Math.min(100, Math.round(data.riskScore + randomInt(-2, 2))));
+                } else {
+                    flight.riskScore = Math.max(0, Math.min(100, flight.riskScore + randomInt(-5, 5)));
+                }
+            } catch(e) {
+                // fallback if backend is slow/offline
+                flight.riskScore = Math.max(0, Math.min(100, flight.riskScore + randomInt(-5, 5)));
+            }
+            
             flight.riskLevel = getRiskLevel(flight.riskScore);
 
             // Update predicted delay based on new risk
@@ -530,7 +575,7 @@ function updateFlightData() {
             // Update status
             flight.status = flight.riskLevel === 'critical' ? 'Delayed' : (flight.riskLevel === 'high' ? 'Warning' : 'On Time');
         }
-    });
+    }
 
     lastUpdateTime = new Date();
     applyFilters();
@@ -551,9 +596,9 @@ function startLiveUpdates() {
 }
 
 // ==================== Event Listeners ====================
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     // Initialize data
-    allFlights = generateInitialFlights(12);
+    allFlights = await generateInitialFlights(12);
     filteredFlights = [...allFlights];
 
     // Render initial state

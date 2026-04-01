@@ -1,4 +1,22 @@
-const API_KEY = '5835428bae1c076a5c463bd8db2fc976';
+const API_KEYS = [
+    '5835428bae1c076a5c463bd8db2fc976', // Original Key
+    'e01cec8495c152f053cee87c26ee724b', // New Key
+];
+
+let currentKeyIndex = 0;
+
+export const getActiveApiKey = () => {
+    if (API_KEYS.length === 0) return '';
+    return API_KEYS[currentKeyIndex];
+};
+
+const rotateToNextKey = () => {
+    if (API_KEYS.length <= 1) return false;
+    currentKeyIndex = (currentKeyIndex + 1) % API_KEYS.length;
+    console.log(`OpenWeatherMap rotated to API Key #${currentKeyIndex + 1}`);
+    return true;
+};
+
 const BASE_URL = 'https://api.openweathermap.org/data/2.5/weather';
 
 // Map Indian city names from CSV to OpenWeatherMap query strings
@@ -88,13 +106,22 @@ export function getWeatherRisk(weatherData) {
 /**
  * Fetch current weather for a city. Returns structured object or null on failure.
  */
-export async function fetchWeather(cityName) {
+export async function fetchWeather(cityName, retryCount = 0) {
     const query = CITY_WEATHER_MAP[cityName] || `${cityName},IN`;
+    const apiKey = getActiveApiKey();
+    
+    if (!apiKey) return null;
+
     try {
         const res = await fetch(
-            `${BASE_URL}?q=${encodeURIComponent(query)}&appid=${API_KEY}&units=metric`
+            `${BASE_URL}?q=${encodeURIComponent(query)}&appid=${apiKey}&units=metric`
         );
-        if (!res.ok) throw new Error('Weather API error');
+        
+        if (res.status === 429 || res.status === 401) {
+            throw new Error("RATE_LIMIT");
+        }
+        
+        if (!res.ok) throw new Error(`Weather API error: ${res.status}`);
         const data = await res.json();
 
         return {
@@ -109,6 +136,12 @@ export async function fetchWeather(cityName) {
             feelsLike: Math.round(data.main.feels_like),
         };
     } catch (e) {
+        if (e.message === "RATE_LIMIT" && retryCount < API_KEYS.length - 1) {
+            console.warn("OpenWeatherMap API Key limit reached. Rotating to next key...");
+            if (rotateToNextKey()) {
+                return fetchWeather(cityName, retryCount + 1);
+            }
+        }
         console.warn(`Weather fetch failed for ${cityName}:`, e.message);
         return null;
     }

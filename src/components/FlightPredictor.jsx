@@ -116,7 +116,7 @@ export default function FlightPredictor({ onPrediction }) {
             // 3. Fetch real weather for departure city
             const weatherData = await fetchWeather(flightRow.origin);
 
-            // 4. Run prediction
+            // 4. Run JS heuristic prediction for breakdown stats
             const month = dateObj.getMonth() + 1;
             const prediction = predictFlight({
                 flight: flightRow,
@@ -124,6 +124,42 @@ export default function FlightPredictor({ onPrediction }) {
                 month,
                 dayName: doesOperate ? dayName : DAYS[dateObj.getDay()],
             });
+
+            // 5. Query the GNN Python Backend for the ACTUAL AI Score
+            try {
+                // Combine date with scheduled time for an accurate timestamp
+                const timeStr = flightRow.scheduledDepartureTime || '12:00';
+                const isoTime = new Date(`${date}T${timeStr}:00Z`).toISOString();
+
+                const response = await fetch('http://localhost:8000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        airline: selectedAirline,
+                        origin: flightRow.origin,
+                        destination: flightRow.destination,
+                        departureTime: isoTime
+                    })
+                });
+                
+                if (response.ok) {
+                    const gnnData = await response.json();
+                    if (gnnData && gnnData.riskScore !== undefined) {
+                        const score = gnnData.riskScore;
+                        prediction.riskScore = score;
+                        // Adjust cancel/delay probability based on GNN score
+                        prediction.cancelProb = Math.min(99, Math.round(score * 0.4));
+                        prediction.delayProb = Math.min(99, Math.round(score * 0.85));
+
+                        if (score < 25) { prediction.riskLevel = 'low'; prediction.riskLabel = 'Low Risk (GNN)'; prediction.riskColor = '#10b981'; }
+                        else if (score < 50) { prediction.riskLevel = 'medium'; prediction.riskLabel = 'Medium Risk (GNN)'; prediction.riskColor = '#f59e0b'; }
+                        else if (score < 75) { prediction.riskLevel = 'high'; prediction.riskLabel = 'High Risk (GNN)'; prediction.riskColor = '#f97316'; }
+                        else { prediction.riskLevel = 'critical'; prediction.riskLabel = 'Critical Risk (GNN)'; prediction.riskColor = '#ef4444'; }
+                    }
+                }
+            } catch (err) {
+                console.warn("Could not connect to GNN backend. Using heuristic fallback.", err);
+            }
 
             const timeSeries = generateTimeSeriesForecast(flightRow, dateObj);
 
