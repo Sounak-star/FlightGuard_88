@@ -53,6 +53,7 @@ export default function IndiaFlightMap({ flights = [] }) {
     const radarLayerRef = useRef(null);
     const cloudsLayerRef = useRef(null);
     const [showRadar, setShowRadar] = useState(false);
+    const [radarLoading, setRadarLoading] = useState(false);
 
     // Process flights into route data with coordinates
     const routes = useMemo(() => {
@@ -144,7 +145,7 @@ export default function IndiaFlightMap({ flights = [] }) {
         };
     }, []);
 
-    // Weather Radar Layer Effect
+    // Weather Radar Layer Effect — OpenWeatherMap (precipitation + clouds)
     useEffect(() => {
         const map = mapInstanceRef.current;
         if (!map) return;
@@ -152,20 +153,30 @@ export default function IndiaFlightMap({ flights = [] }) {
         if (showRadar) {
             const apiKey = getActiveApiKey();
             if (apiKey) {
-                // Precipitation Layer (Increased Opacity)
-                radarLayerRef.current = L.tileLayer(`https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
-                    maxZoom: 19,
-                    opacity: 0.9,
-                }).addTo(map);
+                setRadarLoading(true);
 
-                // Clouds Layer (Added for visibility)
-                cloudsLayerRef.current = L.tileLayer(`https://tile.openweathermap.org/map/clouds_new/{z}/{x}/{y}.png?appid=${apiKey}`, {
-                    maxZoom: 19,
-                    opacity: 0.7,
-                    attribution: '&copy; <a href="https://openweathermap.org">OpenWeatherMap</a>'
-                }).addTo(map);
+                // Precipitation layer
+                radarLayerRef.current = L.tileLayer(
+                    `https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=${apiKey}`,
+                    { maxZoom: 19, opacity: 0.85 }
+                ).addTo(map);
+
+                // Clouds layer
+                cloudsLayerRef.current = L.tileLayer(
+                    `https://tile.openweathermap.org/map/clouds_new/{z}/{x}/{y}.png?appid=${apiKey}`,
+                    {
+                        maxZoom: 19,
+                        opacity: 0.6,
+                        attribution: '&copy; <a href="https://openweathermap.org">OpenWeatherMap</a>'
+                    }
+                ).addTo(map);
+
+                // Tiles load asynchronously; hide spinner once precipitation layer loads
+                radarLayerRef.current.on('load', () => setRadarLoading(false));
+                radarLayerRef.current.on('tileerror', () => setRadarLoading(false));
             }
         } else {
+            setRadarLoading(false);
             if (radarLayerRef.current) {
                 map.removeLayer(radarLayerRef.current);
                 radarLayerRef.current = null;
@@ -177,14 +188,14 @@ export default function IndiaFlightMap({ flights = [] }) {
         }
 
         return () => {
-             if (radarLayerRef.current && mapInstanceRef.current) {
-                 mapInstanceRef.current.removeLayer(radarLayerRef.current);
-                 radarLayerRef.current = null;
-             }
-             if (cloudsLayerRef.current && mapInstanceRef.current) {
-                 mapInstanceRef.current.removeLayer(cloudsLayerRef.current);
-                 cloudsLayerRef.current = null;
-             }
+            if (radarLayerRef.current && mapInstanceRef.current) {
+                mapInstanceRef.current.removeLayer(radarLayerRef.current);
+                radarLayerRef.current = null;
+            }
+            if (cloudsLayerRef.current && mapInstanceRef.current) {
+                mapInstanceRef.current.removeLayer(cloudsLayerRef.current);
+                cloudsLayerRef.current = null;
+            }
         };
     }, [showRadar]);
 
@@ -320,7 +331,13 @@ export default function IndiaFlightMap({ flights = [] }) {
                                     fontFamily: "'Inter', sans-serif"
                                 }}
                             >
-                                📡 <span style={{display: 'inline-block'}}>{showRadar ? 'Radar On' : 'Radar Off'}</span>
+                                {radarLoading
+                                    ? <span style={{display:'inline-block', animation:'spin 1s linear infinite'}}>⏳</span>
+                                    : '📡'
+                                }
+                                <span style={{display: 'inline-block'}}>
+                                    {radarLoading ? 'Loading…' : showRadar ? 'Radar On' : 'Radar Off'}
+                                </span>
                             </button>
                             <div style={{ color: '#64748b', fontSize: 13, fontWeight: 500 }}>
                                 {routes.length} active routes across India

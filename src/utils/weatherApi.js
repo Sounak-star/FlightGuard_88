@@ -1,7 +1,6 @@
-const API_KEYS = [
-    '5835428bae1c076a5c463bd8db2fc976', // Original Key
-    'e01cec8495c152f053cee87c26ee724b', // New Key
-];
+import { OPENWEATHER_API_KEYS } from './config.js';
+
+const API_KEYS = OPENWEATHER_API_KEYS;
 
 let currentKeyIndex = 0;
 

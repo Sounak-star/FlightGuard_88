@@ -31,6 +31,65 @@ npm run dev
 ### 5. Open in Browser
 Open [http://localhost:5173](http://localhost:5173) to view the app in the browser. You're ready to start building!
 
+## Deployment
+
+FlightGuard is easiest to deploy as two parts:
+
+1. A static Vite frontend
+2. A FastAPI backend for the GNN prediction endpoint
+
+### Frontend
+
+Deploy the frontend to Vercel, Netlify, or any static host with:
+
+```bash
+npm install
+npm run build
+```
+
+Set these environment variables in the frontend host:
+
+```bash
+VITE_API_BASE_URL=https://your-backend-url.onrender.com
+VITE_OPENWEATHER_API_KEYS=key1,key2
+VITE_AIRLABS_API_KEYS=key1,key2
+VITE_AVIATIONSTACK_API_KEY=key1
+```
+
+For local development, copy `.env.example` to `.env` and adjust the values.
+
+### Backend
+
+Deploy the FastAPI service separately. A starter `render.yaml` is included for Render.
+
+Build command:
+
+```bash
+python -m pip install --upgrade pip && pip install -r requirements.txt
+```
+
+Start command:
+
+```bash
+uvicorn server:app --host 0.0.0.0 --port $PORT
+```
+
+Health check:
+
+```bash
+GET /health
+```
+
+Prediction endpoint:
+
+```bash
+POST /predict
+```
+
+### Important Note About Keys
+
+`VITE_*` variables are bundled into the browser app at build time. That is enough to get this project online quickly, but it does not fully hide third-party API keys from end users. For production-grade secret handling, move those external API calls behind the FastAPI backend and keep the real keys server-side only.
+
 ---
 
 ## Technical Architecture & Model Evaluation

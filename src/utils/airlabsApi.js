@@ -1,11 +1,8 @@
 import { predictFlight } from './predictionEngine.js';
 import { generateWeatherData } from './flightUtils.js';
+import { AIRLABS_API_KEYS, PREDICT_ENDPOINT } from './config.js';
 
-// Add your second API key to this array when you have it!
-const API_KEYS = [
-    '7e4869ad-e851-4527-9c1e-1e6932745dda', // Key 1
-    // 'YOUR_SECOND_KEY_HERE',               // Key 2
-];
+const API_KEYS = AIRLABS_API_KEYS;
 
 let currentKeyIndex = 0;
 
@@ -185,7 +182,7 @@ export async function fetchLiveFlights(params = {}, retryCount = 0) {
         const aiNormalized = await Promise.all(normalized.map(async (flight) => {
             try {
                 const now = new Date();
-                const res = await fetch('http://localhost:8000/predict', {
+                const res = await fetch(PREDICT_ENDPOINT, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({

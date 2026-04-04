@@ -22,6 +22,7 @@ import LandingHero from './components/LandingHero.jsx';
 import { fetchAviationNews } from './utils/newsApi.js';
 import { fetchWeather } from './utils/weatherApi.js';
 import { addToHistory } from './utils/authService.js';
+import { PREDICT_ENDPOINT } from './utils/config.js';
 import { fetchMultiAirportStatus, fetchLiveFlightAlerts, newsToAlerts } from './utils/aviationstackApi.js';
 import {
     generateInitialFlights,
@@ -63,7 +64,7 @@ function AppInner() {
             const updated = await Promise.all(flights.map(async (flight) => {
                 try {
                     const timeStr = flight.departureTime.toISOString();
-                    const res = await fetch('http://localhost:8000/predict', {
+                    const res = await fetch(PREDICT_ENDPOINT, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({

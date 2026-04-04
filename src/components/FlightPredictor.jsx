@@ -6,6 +6,7 @@ import HolidayCalendar from './HolidayCalendar.jsx';
 import FlightMap from './FlightMap.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { AIRPORTS } from '../data/constants.js';
+import { PREDICT_ENDPOINT } from '../utils/config.js';
 
 // Build a fast code → city lookup from the shared constants
 const CITY_NAMES = Object.fromEntries(AIRPORTS.map(a => [a.code, a.city]));
@@ -131,7 +132,7 @@ export default function FlightPredictor({ onPrediction }) {
                 const timeStr = flightRow.scheduledDepartureTime || '12:00';
                 const isoTime = new Date(`${date}T${timeStr}:00Z`).toISOString();
 
-                const response = await fetch('http://localhost:8000/predict', {
+                const response = await fetch(PREDICT_ENDPOINT, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({

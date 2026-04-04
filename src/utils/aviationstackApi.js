@@ -1,3 +1,5 @@
+import { AVIATIONSTACK_API_KEY } from './config.js';
+
 /**
  * aviationstackApi.js – Fetches real-time flight data from AviationStack.
  * Used for airport delay status in Sidebar and live alerts in Alerts page.
@@ -5,7 +7,7 @@
  * Free tier: HTTP only, 100 requests/month.
  */
 
-const API_KEY = '54c6ce4f905b4850a6db213b3c128b52';
+const API_KEY = AVIATIONSTACK_API_KEY;
 const BASE_URL = 'http://api.aviationstack.com/v1';
 
 /**
@@ -13,6 +15,10 @@ const BASE_URL = 'http://api.aviationstack.com/v1';
  * Returns raw flight records with delay/status info.
  */
 export async function fetchFlightsFromAirport(airportCode, limit = 30) {
+    if (!API_KEY) {
+        return null;
+    }
+
     try {
         const url = `${BASE_URL}/flights?access_key=${API_KEY}&dep_iata=${airportCode}&limit=${limit}`;
         const res = await fetch(url);

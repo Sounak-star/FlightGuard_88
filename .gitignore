@@ -1,22 +1,50 @@
-node_modules
-dist
-*.zip
-.vscode
-
-# Python Virtual Environment
+# ── Dependencies ──────────────────────────────────────────────
+node_modules/
 .venv/
 __pycache__/
+*.pyc
 
-# Unused Alternative Models
-train_rf.py
-train_xgboost.py
-rf_output.txt
-xgboost_output.txt
-xgboost_output_ascii.txt
-data/models/rf_delay_model.joblib
-data/models/xgboost_delay_model.json
+# ── Build Outputs ─────────────────────────────────────────────
+dist/
 
-# Legacy US Datasets
+# ── Environment Variables (NEVER commit API keys) ─────────────
+.env
+.env.local
+.env.*.local
+
+# ── Large Raw Data Files (too big for git) ────────────────────
 Air-Clean.csv
 Airline_Delay_Cause.csv
 Flight_Schedule_without_missing.csv
+data/processed/Air_Cleaned_Standardized.csv
+data/processed/Airline_Delay_Cause_Cleaned.csv
+data/processed/Flight_Schedule_Cleaned.csv
+data/processed/Indian_Flights_With_Delays.csv
+data/processed/Tableau_FlightGuard_Data.csv
+
+# ── Unused Alternative Models ─────────────────────────────────
+data/models/rf_delay_model.joblib
+data/models/xgboost_delay_model.json
+train_rf.py
+train_xgboost.py
+
+# ── Log & Output Files ────────────────────────────────────────
+log.txt
+tree.txt
+git_log_real.txt
+gnn_output.txt
+rf_output.txt
+xgboost_output.txt
+xgboost_output_ascii.txt
+train_log.txt
+train_log_ascii.txt
+inspect_output.txt
+tracked_components.txt
+
+# ── Zip Archives ──────────────────────────────────────────────
+*.zip
+
+# ── IDE & OS Files ────────────────────────────────────────────
+.vscode/
+.DS_Store
+Thumbs.db

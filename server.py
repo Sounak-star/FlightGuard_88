@@ -92,6 +92,10 @@ class FlightRequest(BaseModel):
     destination: str
     departureTime: str
 
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
 @app.post("/predict")
 def predict_delay(req: FlightRequest):
     try:
