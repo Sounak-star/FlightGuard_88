@@ -251,6 +251,9 @@ function LiveTracker({ news = [] }) {
                                 const sStyle = getStatusStyle(flight.status);
                                 const delayDiff = Math.abs(flight.actualDelay - flight.predictedDelay);
                                 const isAccurate = delayDiff <= 15;
+                                // Only compare model vs actual for landed flights —
+                                // active/scheduled flights haven't reached final delay yet
+                                const canCompare = flight.status === 'landed';
 
                                 return (
                                     <div key={flight.id} style={{
@@ -324,15 +327,15 @@ function LiveTracker({ news = [] }) {
                                             <div style={{
                                                 flex: 1, padding: '0.75rem 1rem',
                                                 background: D.inner, borderRadius: '8px',
-                                                borderLeft: `3px solid ${isAccurate ? D.blue : D.orange}`,
+                                                borderLeft: `3px solid ${!canCompare ? D.textMut : isAccurate ? D.blue : D.orange}`,
                                                 border: `1px solid ${D.border}`,
                                             }}>
                                                 <div style={{ fontSize: '0.85rem', color: D.textMut, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.25rem' }}>Predicted</div>
-                                                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: isAccurate ? D.blue : D.orange }}>
+                                                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: !canCompare ? D.textPri : isAccurate ? D.blue : D.orange }}>
                                                     {flight.predictedDelay} min
                                                 </div>
-                                                <div style={{ fontSize: '0.8rem', color: isAccurate ? D.blue : D.orange, marginTop: '0.2rem' }}>
-                                                    {isAccurate ? '✓ Model Accurate' : '⚠ Model Diverged'}
+                                                <div style={{ fontSize: '0.8rem', marginTop: '0.2rem', color: !canCompare ? D.textMut : isAccurate ? D.blue : D.orange }}>
+                                                    {!canCompare ? '✈ In Progress' : isAccurate ? '✓ Model Accurate' : '⚠ Model Diverged'}
                                                 </div>
                                             </div>
                                         </div>

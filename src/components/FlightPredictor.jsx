@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { loadFlightSchedule, findFlight, operatesOnDay } from '../utils/csvParser.js';
 import { fetchWeather } from '../utils/weatherApi.js';
 import { predictFlight, generateTimeSeriesForecast } from '../utils/predictionEngine.js';
@@ -145,17 +145,26 @@ export default function FlightPredictor({ onPrediction }) {
                 
                 if (response.ok) {
                     const gnnData = await response.json();
-                    if (gnnData && gnnData.riskScore !== undefined) {
-                        const score = gnnData.riskScore;
-                        prediction.riskScore = score;
-                        // Adjust cancel/delay probability based on GNN score
-                        prediction.cancelProb = Math.min(99, Math.round(score * 0.4));
-                        prediction.delayProb = Math.min(99, Math.round(score * 0.85));
+                    if (gnnData && gnnData.estimatedDelay !== undefined) {
+                        const delayMin = gnnData.estimatedDelay;
+                        const score    = gnnData.riskScore;
 
-                        if (score < 25) { prediction.riskLevel = 'low'; prediction.riskLabel = 'Low Risk (GNN)'; prediction.riskColor = '#10b981'; }
-                        else if (score < 50) { prediction.riskLevel = 'medium'; prediction.riskLabel = 'Medium Risk (GNN)'; prediction.riskColor = '#f59e0b'; }
-                        else if (score < 75) { prediction.riskLevel = 'high'; prediction.riskLabel = 'High Risk (GNN)'; prediction.riskColor = '#f97316'; }
-                        else { prediction.riskLevel = 'critical'; prediction.riskLabel = 'Critical Risk (GNN)'; prediction.riskColor = '#ef4444'; }
+                        prediction.riskScore      = score;
+                        prediction.estimatedDelay = Math.round(delayMin);
+                        prediction.delayProb      = Math.min(99, Math.round(score * 0.85));
+                        prediction.cancelProb     = Math.min(99, Math.round(score * 0.35));
+                        // Store historical context from backend lookup tables
+                        prediction.gnnInsights = {
+                            airlineDelayRate:   gnnData.airline_delay_rate,     // % e.g. 12.3
+                            routeDelayRate:     gnnData.route_delay_rate,       // % e.g. 16.1
+                            airlineAvgDelay:    gnnData.airline_avg_delay_min,  // min e.g. 28
+                            routeAvgDelay:      gnnData.route_avg_delay_min,    // min e.g. 32
+                        };
+
+                        if (score < 25)       { prediction.riskLevel = 'low';      prediction.riskLabel = 'Low Risk (GNN)';      prediction.riskColor = '#10b981'; }
+                        else if (score < 50)  { prediction.riskLevel = 'medium';   prediction.riskLabel = 'Medium Risk (GNN)';   prediction.riskColor = '#f59e0b'; }
+                        else if (score < 75)  { prediction.riskLevel = 'high';     prediction.riskLabel = 'High Risk (GNN)';     prediction.riskColor = '#f97316'; }
+                        else                  { prediction.riskLevel = 'critical';  prediction.riskLabel = 'Critical Risk (GNN)'; prediction.riskColor = '#ef4444'; }
                     }
                 }
             } catch (err) {
@@ -338,7 +347,7 @@ export default function FlightPredictor({ onPrediction }) {
 function ResultCard({ result, t }) {
     const { lang } = useLanguage();
     const { flight, prediction, timeSeries, weather, dayName, doesOperate, date } = result;
-    const { riskScore, riskLevel, riskLabel, riskColor, cancelProb, delayProb, estimatedDelay, breakdown, historicalStats, holidayName } = prediction;
+    const { riskScore, riskLabel, riskColor, cancelProb, delayProb, estimatedDelay, breakdown, historicalStats, holidayName, gnnInsights } = prediction;
 
     const weatherIcon = weather
         ? `https://openweathermap.org/img/wn/${weather.icon}@2x.png`
@@ -462,10 +471,32 @@ function ResultCard({ result, t }) {
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '100%' }}>
                             <StatBox label={t('cancellationProb')} value={`${cancelProb}%`} color={riskColor} />
                             <StatBox label={t('delayProb')} value={`${delayProb}%`} color="#f59e0b" />
-                            {estimatedDelay > 0 && (
-                                <StatBox label={t('estDelay')} value={`${estimatedDelay} min`} color="#8b5cf6" />
+                            <StatBox
+                                label="GNN Est. Delay"
+                                value={estimatedDelay > 0 ? `~${estimatedDelay} min` : 'On Time'}
+                                color={estimatedDelay > 0 ? '#8b5cf6' : '#10b981'}
+                            />
+                            {gnnInsights && (
+                                <StatBox
+                                    label="If Delayed"
+                                    value={`~${Math.round(gnnInsights.routeAvgDelay || gnnInsights.airlineAvgDelay)} min`}
+                                    color="#64748b"
+                                />
                             )}
                         </div>
+                        {gnnInsights && (
+                            <div style={{
+                                width: '100%', padding: '10px 14px',
+                                background: 'rgba(255,255,255,0.03)',
+                                borderRadius: '8px', fontSize: '13px',
+                                color: '#64748b', lineHeight: '1.6',
+                                borderLeft: `3px solid ${riskColor}50`,
+                            }}>
+                                <span style={{ color: '#94a3b8' }}>Route history: </span>
+                                <strong style={{ color: '#cbd5e1' }}>{gnnInsights.routeDelayRate}%</strong> of flights delayed
+                                {' · '}avg <strong style={{ color: '#cbd5e1' }}>{Math.round(gnnInsights.routeAvgDelay)} min</strong> when late
+                            </div>
+                        )}
                     </div>
                 </div>
 

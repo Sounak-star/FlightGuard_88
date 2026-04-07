@@ -1,0 +1,9 @@
+airline_encoded
+airline_delay_rate
+route_delay_rate
+airline_avg_delay_norm
+route_avg_delay_norm
+hour_norm
+day_of_week
+month_sin
+month_cos
