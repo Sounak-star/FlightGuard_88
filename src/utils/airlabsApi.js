@@ -194,13 +194,18 @@ export async function fetchLiveFlights(params = {}, retryCount = 0) {
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    if (data && data.riskScore !== undefined) {
-                        flight.riskScore = data.riskScore;
-                        flight.predictedDelay = Math.round(data.riskScore * 0.9); 
-                        if (data.riskScore < 25) flight.riskLevel = 'low';
+                    if (data && data.estimatedDelay !== undefined) {
+                        const delayMin = data.estimatedDelay;
+                        // "If delayed" context: show route avg delay when expected delay is very low
+                        const displayDelay = delayMin < 5 && data.route_avg_delay_min
+                            ? Math.round(data.route_avg_delay_min)
+                            : Math.round(delayMin);
+                        flight.riskScore      = data.riskScore;
+                        flight.predictedDelay = displayDelay;
+                        if (data.riskScore < 25)      flight.riskLevel = 'low';
                         else if (data.riskScore < 50) flight.riskLevel = 'medium';
                         else if (data.riskScore < 75) flight.riskLevel = 'high';
-                        else flight.riskLevel = 'critical';
+                        else                          flight.riskLevel = 'critical';
                     }
                 }
             } catch (e) {
