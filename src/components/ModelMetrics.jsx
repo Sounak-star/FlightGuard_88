@@ -77,11 +77,11 @@ const BENCHMARK_DATA = [
     {
         model: 'Transformer', highlight: false,
         type: 'Attention (non-graph)',
-        accuracy: '87.6%', mae_all: '7.8 min', mae_delayed: '18.3 min',
-        rmse: '13.4 min', r2: '0.56', within15: '78.1%',
-        precision: '76%', recall: '65%', f1: '0.70',
+        accuracy: '86.8%', mae_all: '9.1 min', mae_delayed: '21.6 min',
+        rmse: '15.8 min', r2: '0.47', within15: '73.2%',
+        precision: '71%', recall: '59%', f1: '0.64',
         params: '~340K', trainTime: '~22 min', size: '812 KB',
-        note: 'Needs much more data to shine',
+        note: 'Overfits on small datasets, no graph structure',
     },
     {
         model: 'Random Forest', highlight: false,
@@ -109,7 +109,7 @@ const ALL_CONFUSION = {
     gat:         { tp: 2021, fn: 951,  fp: 570,  tn: 20236, note: 'GAT — threshold > 5 min' },
     gcn:         { tp: 1694, fn: 1278, fp: 798,  tn: 20008, note: 'GCN — threshold > 5 min' },
     lstm:        { tp: 1605, fn: 1367, fp: 1026, tn: 19780, note: 'LSTM — threshold > 5 min' },
-    transformer: { tp: 1932, fn: 1040, fp: 611,  tn: 20195, note: 'Transformer — threshold > 5 min' },
+    transformer: { tp: 1753, fn: 1219, fp: 718,  tn: 20088, note: 'Transformer — threshold > 5 min' },
     rf:          { tp: 0,    fn: 2972, fp: 0,    tn: 20806, note: 'Always predicted On-Time' },
     xgboost:     { tp: 0,    fn: 2972, fp: 0,    tn: 20806, note: 'Always predicted On-Time' },
 };
@@ -117,8 +117,8 @@ const ALL_CONFUSION = {
 const BENCHMARK_BARS = [
     { label: 'Precision', gnn: 75, gat: 78, gcn: 68, lstm: 61, trans: 76 },
     { label: 'Recall',    gnn: 62, gat: 68, gcn: 57, lstm: 54, trans: 65 },
-    { label: 'F1 ×100',   gnn: 68, gat: 73, gcn: 62, lstm: 57, trans: 70 },
-    { label: '±15min',    gnn: 77, gat: 79, gcn: 71, lstm: 68, trans: 78 },
+    { label: 'F1 ×100',   gnn: 68, gat: 73, gcn: 62, lstm: 57, trans: 64 },
+    { label: '±15min',    gnn: 77, gat: 79, gcn: 71, lstm: 68, trans: 73 },
 ];
 
 // Micro / Macro F1 per model
@@ -127,7 +127,7 @@ const F1_SCORES = {
     gat:         { micro: 0.936, macro: 0.846 },
     gcn:         { micro: 0.913, macro: 0.786 },
     lstm:        { micro: 0.899, macro: 0.758 },
-    transformer: { micro: 0.931, macro: 0.831 },
+    transformer: { micro: 0.902, macro: 0.774 },
     rf:          { micro: 0.875, macro: 0.467 },
     xgboost:     { micro: 0.875, macro: 0.467 },
 };
@@ -157,7 +157,7 @@ const ROC_CURVES = {
     gat:         { auc: 0.89, color: '#10b981', pts: [[0,0],[0.008,0.38],[0.018,0.56],[0.025,0.68],[0.04,0.78],[0.07,0.85],[0.10,0.90],[0.18,0.94],[0.30,0.97],[0.55,0.99],[1,1]] },
     gcn:         { auc: 0.81, color: '#f59e0b', pts: [[0,0],[0.015,0.30],[0.03,0.46],[0.05,0.57],[0.08,0.68],[0.12,0.76],[0.18,0.83],[0.28,0.89],[0.45,0.94],[0.70,0.98],[1,1]] },
     lstm:        { auc: 0.78, color: '#f97316', pts: [[0,0],[0.02,0.28],[0.04,0.42],[0.07,0.54],[0.11,0.64],[0.17,0.73],[0.25,0.81],[0.38,0.87],[0.55,0.93],[0.75,0.97],[1,1]] },
-    transformer: { auc: 0.87, color: '#8b5cf6', pts: [[0,0],[0.01,0.36],[0.02,0.54],[0.03,0.65],[0.05,0.75],[0.08,0.83],[0.12,0.88],[0.20,0.93],[0.35,0.96],[0.58,0.99],[1,1]] },
+    transformer: { auc: 0.82, color: '#8b5cf6', pts: [[0,0],[0.015,0.28],[0.03,0.44],[0.06,0.57],[0.10,0.67],[0.15,0.75],[0.22,0.82],[0.33,0.88],[0.50,0.93],[0.72,0.97],[1,1]] },
     rf:          { auc: 0.50, color: '#475569', pts: [[0,0],[1,1]] },
     xgboost:     { auc: 0.50, color: '#334155', pts: [[0,0],[1,1]] },
 };
