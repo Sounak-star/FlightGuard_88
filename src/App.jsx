@@ -13,6 +13,7 @@ import Analytics from './components/Analytics.jsx';
 import Alerts from './components/Alerts.jsx';
 import LiveTracker from './components/LiveTracker.jsx';
 import About from './components/About.jsx';
+import ModelMetrics from './components/ModelMetrics.jsx';
 import AuthPage from './components/AuthPage.jsx';
 import ProfilePage from './components/ProfilePage.jsx';
 import AirportHeatmap from './components/AirportHeatmap.jsx';
@@ -269,6 +270,9 @@ function AppInner() {
 
             {/* ── ABOUT PAGE ── */}
             {currentPage === 'about' && <About />}
+
+            {/* ── MODEL METRICS PAGE ── */}
+            {currentPage === 'metrics' && <ModelMetrics />}
 
             {/* ── LIVE TRACKER PAGE ── */}
             {currentPage === 'livetracker' && <LiveTracker news={news} />}

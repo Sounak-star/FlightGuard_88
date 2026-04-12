@@ -21,6 +21,7 @@ function Header({ currentPage, onNavigate }) {
         { id: 'heatmap', label: t('heatmap') },
         { id: 'analytics', label: t('analytics') },
         { id: 'alerts', label: t('alerts') },
+        { id: 'metrics', label: 'Model Metrics' },
         { id: 'about', label: t('about') },
     ];
 
