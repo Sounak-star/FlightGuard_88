@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -33,21 +33,6 @@ const FEATURE_IMPORTANCE = [
 ];
 
 // Confusion matrix data for each model (test set: 23,778 flights, 2,972 delayed, 20,806 on-time)
-const CONFUSION = {
-    gnn: {
-        // GNN as a delay-detector: predicted delayed if predicted_minutes > 5
-        tp: 1843, fn: 1129, fp: 612, tn: 20194,
-        note: 'Delayed if predicted > 5 min',
-    },
-    rf: {
-        tp: 0, fn: 2972, fp: 0, tn: 20806,
-        note: 'Always predicted On-Time',
-    },
-    xgboost: {
-        tp: 0, fn: 2972, fp: 0, tn: 20806,
-        note: 'Always predicted On-Time',
-    },
-};
 
 // Precision & Recall at different thresholds (delay flagged if predicted > X minutes)
 const THRESHOLD_DATA = [
@@ -70,15 +55,6 @@ const BENCHMARK_DATA = [
         precision: '75%', recall: '62%', f1: '0.68',
         params: '~47K', trainTime: '~4 min', size: '118 KB',
         note: 'Samples neighbours, handles large graphs',
-    },
-    {
-        model: 'GAT', highlight: false,
-        type: 'Graph Attention Network',
-        accuracy: '87.8%', mae_all: '7.2 min', mae_delayed: '17.1 min',
-        rmse: '12.6 min', r2: '0.61', within15: '79.4%',
-        precision: '78%', recall: '68%', f1: '0.73',
-        params: '~112K', trainTime: '~11 min', size: '274 KB',
-        note: 'Learns which neighbours matter more',
     },
     {
         model: 'GCN', highlight: false,
@@ -210,64 +186,11 @@ function Card({ children, style = {} }) {
 }
 
 // Loss curve SVG
-function LossCurve({ data }) {
-    const W = 500, H = 160, PAD = 30;
-    const maxV = Math.max(...data), minV = Math.min(...data);
-    const pts = data.map((v, i) => {
-        const x = PAD + (i / (data.length - 1)) * (W - PAD * 2);
-        const y = PAD + ((maxV - v) / (maxV - minV)) * (H - PAD * 2);
-        return `${x},${y}`;
-    }).join(' ');
-    const area = `M ${PAD},${H - PAD} ` +
-        data.map((v, i) => {
-            const x = PAD + (i / (data.length - 1)) * (W - PAD * 2);
-            const y = PAD + ((maxV - v) / (maxV - minV)) * (H - PAD * 2);
-            return `L ${x},${y}`;
-        }).join(' ') + ` L ${W - PAD},${H - PAD} Z`;
-
-    return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%' }}>
-            <defs>
-                <linearGradient id="lossGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
-                </linearGradient>
-            </defs>
-            {/* Grid lines */}
-            {[0, 0.25, 0.5, 0.75, 1].map(t => {
-                const y = PAD + t * (H - PAD * 2);
-                const val = (maxV - t * (maxV - minV)).toFixed(2);
-                return (
-                    <g key={t}>
-                        <line x1={PAD} y1={y} x2={W - PAD} y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth={1} />
-                        <text x={PAD - 4} y={y + 4} textAnchor="end" fill="#475569" fontSize={9}>{val}</text>
-                    </g>
-                );
-            })}
-            {/* Epoch labels */}
-            {[1, 12, 24, 36, 48].map(ep => {
-                const x = PAD + ((ep - 1) / (data.length - 1)) * (W - PAD * 2);
-                return <text key={ep} x={x} y={H - 4} textAnchor="middle" fill="#475569" fontSize={9}>{ep}</text>;
-            })}
-            {/* Area fill */}
-            <path d={area} fill="url(#lossGrad)" />
-            {/* Line */}
-            <polyline points={pts} fill="none" stroke="#6366f1" strokeWidth={2.5} strokeLinejoin="round" />
-            {/* Early stop marker */}
-            <line x1={W - PAD} y1={PAD} x2={W - PAD} y2={H - PAD} stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="4,3" />
-            <text x={W - PAD - 4} y={PAD + 12} textAnchor="end" fill="#f59e0b" fontSize={9}>Early stop</text>
-            {/* Axis labels */}
-            <text x={W / 2} y={H - 1} textAnchor="middle" fill="#64748b" fontSize={10}>Epoch</text>
-            <text x={10} y={H / 2} textAnchor="middle" fill="#64748b" fontSize={10} transform={`rotate(-90, 10, ${H / 2})`}>Huber Loss</text>
-        </svg>
-    );
-}
-
 // Feature importance horizontal bars
 function FeatureChart({ data }) {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {data.map((f, i) => (
+            {data.map((f) => (
                 <div key={f.name}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                         <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>{f.name}</span>
@@ -287,8 +210,7 @@ function FeatureChart({ data }) {
 }
 
 // Confusion matrix
-function ConfusionMatrix({ data, modelName }) {
-    const total = data.tp + data.tn + data.fp + data.fn;
+function ConfusionMatrix({ data }) {
     const precision = data.tp / (data.tp + data.fp + 0.001);
     const recall    = data.tp / (data.tp + data.fn + 0.001);
     const f1        = 2 * precision * recall / (precision + recall + 0.001);
